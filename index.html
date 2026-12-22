@@ -14,39 +14,38 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'Arial', 'sans-serif'],
-            display: ['Oswald', 'Inter', 'Arial', 'sans-serif']
-          },
-          colors: {
-            brand: {
-              bg: '#0B0D12',
-              panel: '#141821',
-              card: '#1B202C',
-              crimson: '#D61F3C',
-              crimsonDark: '#9F122A',
-              gold: '#FACC15',
-              emerald: '#10B981'
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'Arial', 'sans-serif'],
+              display: ['Oswald', 'Inter', 'Arial', 'sans-serif']
+            },
+            colors: {
+              brand: {
+                bg: '#0B0D12',
+                panel: '#141821',
+                card: '#1B202C',
+                crimson: '#D61F3C',
+                crimsonDark: '#9F122A',
+                gold: '#FACC15',
+                emerald: '#10B981'
+              }
             }
           }
         }
-      }
-    };
+      };
+    }
   </script>
 
-  <!-- Firebase v10.12.2 COMPAT SDK (Works on file://, Android, JioSphere, Smart Displays, WebViews) -->
+  <!-- Firebase v10.12.2 COMPAT SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <style>
-    /* =====================================================================
-       UNIVERSAL RESET & BROWSER COMPATIBILITY (JioSphere, Chrome, Safari, Edge)
-       ===================================================================== */
     *, *::before, *::after {
       box-sizing: border-box;
     }
@@ -81,13 +80,12 @@
       overflow-y: auto;
     }
 
-    /* Clean dark scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0B0D12; }
     ::-webkit-scrollbar-thumb { background: #2D3446; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #D61F3C; }
 
-    /* Hardware-accelerated seamless bottom marquee ticker */
+    /* Hardware-accelerated marquee ticker */
     @-webkit-keyframes marqueeScroll {
       0% { -webkit-transform: translate3d(0%, 0, 0); transform: translate3d(0%, 0, 0); }
       100% { -webkit-transform: translate3d(-50%, 0, 0); transform: translate3d(-50%, 0, 0); }
@@ -152,15 +150,13 @@
       pointer-events: none;
     }
 
-    /* 3D Logo drop shadow */
     .ks-logo-3d {
       -webkit-filter: drop-shadow(0 8px 16px rgba(214, 31, 60, 0.42));
       filter: drop-shadow(0 8px 16px rgba(214, 31, 60, 0.42));
     }
 
     /* =====================================================================
-       MAIN APP FULL-SCREEN SHELL (32" MarQ Monitor, JioSphere, Desktop,
-       Laptop, Tablet, Mobile — Zero Blank Space, Zero Horizontal Scroll)
+       MAIN FULL-SCREEN SHELL (32" MarQ Monitor, JioSphere, Desktop, Mobile)
        ===================================================================== */
     #displayApp {
       width: 100%;
@@ -231,7 +227,7 @@
       max-width: 100%;
     }
 
-    /* Fluid typography for crisp legibility across phone -> 32" Monitor */
+    /* Fluid typography */
     .ks-store-title {
       font-size: clamp(1.25rem, 2.2vw, 2.5rem);
       line-height: 1.05;
@@ -274,7 +270,6 @@
       white-space: nowrap;
     }
 
-    /* Responsive Price Grid: fills full 32" screen cleanly without dead gaps */
     .ks-price-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -287,7 +282,6 @@
       padding: clamp(12px, 1.6vh, 22px) clamp(14px, 1.5vw, 24px);
     }
 
-    /* Responsive Specials Grid */
     .ks-specials-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -296,7 +290,6 @@
       min-width: 0;
     }
 
-    /* Slide Navigation Bar */
     .ks-nav-bar {
       margin-top: clamp(8px, 1vh, 12px);
       padding-top: clamp(6px, 0.8vh, 10px);
@@ -307,7 +300,7 @@
       max-width: 100%;
     }
 
-    /* Modals & Admin Tables: always scrollable and never clipped */
+    /* Modals always scrollable and accessible */
     #syncDiagModal,
     #pinModal,
     #adminModal,
@@ -335,7 +328,6 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    /* Keyboard / D-Pad / Remote accessibility focus ring */
     button:focus-visible,
     input:focus-visible,
     select:focus-visible,
@@ -344,19 +336,14 @@
       outline-offset: 2px;
     }
 
-    /* =====================================================================
-       BREAKPOINT 1: MOBILE PHONES (< 768px)
-       Natural full-page scroll, touch-friendly controls, no trapped panes
-       ===================================================================== */
+    /* Mobile Phones (< 768px) */
     @media (max-width: 767px) {
       #displayApp {
         height: auto;
         min-height: var(--ks-vh, 100vh);
         overflow: visible;
       }
-      #displayApp > main {
-        overflow: visible;
-      }
+      #displayApp > main,
       #slideStage {
         overflow: visible;
       }
@@ -364,13 +351,6 @@
         flex-direction: column;
         align-items: stretch;
         gap: 10px;
-      }
-      .ks-header-top-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        width: 100%;
       }
       .ks-header-controls {
         width: 100%;
@@ -395,10 +375,7 @@
       }
     }
 
-    /* =====================================================================
-       BREAKPOINT 2: TABLETS (768px – 1023px)
-       Auto-adapts to 2-column grids and balanced layout
-       ===================================================================== */
+    /* Tablets (768px - 1023px) */
     @media (min-width: 768px) and (max-width: 1023px) {
       .ks-price-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -408,10 +385,7 @@
       }
     }
 
-    /* =====================================================================
-       BREAKPOINT 3: LANDSCAPE TABLETS, LAPTOPS, DESKTOPS & 32" MONITOR
-       Full-screen locked viewport with zero wasted blank space
-       ===================================================================== */
+    /* Laptops, Desktops & 32-inch MarQ Monitor */
     @media (min-width: 768px) and (min-height: 500px) {
       body {
         overflow: hidden;
@@ -450,17 +424,13 @@
       }
     }
 
-    /* Wide 32-inch Monitor / Large Desktop (1440px+): use 3 columns if 7+ items */
     @media (min-width: 1440px) {
       .ks-price-grid.ks-grid-dense {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
-    /* =====================================================================
-       SHORT-HEIGHT LANDSCAPE FIT (1366x768 Laptops & JioSphere Scaled Mode)
-       Prevents vertical clipping without distorting layout via zoom
-       ===================================================================== */
+    /* Short-height landscape (1366x768 laptops & JioSphere scaled views) */
     @media (min-width: 768px) and (max-height: 760px) {
       #displayApp > header {
         padding-top: 6px;
@@ -492,7 +462,6 @@
       }
     }
 
-    /* Very short height (e.g., JioSphere 540p scaled viewport on 32" display) */
     @media (min-width: 768px) and (max-height: 600px) {
       #headerLogoSlot {
         width: 38px !important;
@@ -519,7 +488,6 @@
       }
     }
 
-    /* Landscape mobile phones (short height < 500px): allow full page scroll */
     @media (max-height: 499px) {
       body {
         overflow-y: auto !important;
@@ -545,13 +513,11 @@
        ===================================================================== -->
   <div id="displayApp">
 
-    <!-- ===================================================================
-         PERSISTENT TOP HEADER BAR
-         =================================================================== -->
+    <!-- PERSISTENT TOP HEADER BAR -->
     <header class="border-b border-white/10 shadow-xl shadow-black/50 z-20">
       <div class="ks-header-inner flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 w-full">
 
-        <!-- Left: 3D KS MEATS Logo + Store Title & Subtitle -->
+        <!-- Left: Logo + Store Title & Subtitle -->
         <div class="flex items-center gap-3 min-w-0 shrink-0">
           <div id="headerLogoSlot" class="w-11 h-11 sm:w-12 sm:h-12 xl:w-14 xl:h-14 shrink-0 ks-logo-3d"></div>
           <div class="min-w-0">
@@ -564,7 +530,7 @@
           </div>
         </div>
 
-        <!-- Center: Prominent Emerald & Gold "100% HALAL • حلال" Badge -->
+        <!-- Center: 100% HALAL Badge -->
         <div class="ks-halal-pill halal-shimmer relative overflow-hidden flex items-center gap-2.5 px-3 sm:px-4 py-1.5 rounded-2xl bg-gradient-to-r from-emerald-950/95 via-emerald-900/85 to-emerald-950/95 border border-emerald-400/50 shadow-lg shadow-emerald-950/60 shrink-0">
           <div class="ks-halal-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-800 border-2 border-brand-gold flex items-center justify-center shrink-0 shadow-inner">
             <span class="text-sm sm:text-base font-bold text-white leading-none" dir="rtl" lang="ar">حلال</span>
@@ -579,15 +545,13 @@
           </div>
         </div>
 
-        <!-- Right: Sync Pill, Live Clock, Play/Pause, Fullscreen, Logout, Admin Lock -->
+        <!-- Right: Sync Pill, Clock, Controls -->
         <div class="ks-header-controls flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
-          <!-- Clickable Firebase Real-Time Sync Status Pill -->
           <button id="btnSyncPill" type="button" title="Click to view Cloud Sync Diagnostics" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider shrink-0 transition active:scale-95 cursor-pointer">
             <span id="syncStatusDot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
             <span id="syncStatusText">SYNCING...</span>
           </button>
 
-          <!-- Live Digital Clock & Date -->
           <div class="text-right pr-2 sm:pr-2.5 border-r border-white/10 shrink-0">
             <div id="liveClock" class="ks-clock-time font-display font-bold text-white tracking-wider">
               --:--:--
@@ -597,12 +561,10 @@
             </div>
           </div>
 
-          <!-- Header Play/Pause Slideshow Button -->
           <button id="btnHeaderPlayPause" type="button" title="Play / Pause Auto-Rotation (Space)" class="p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 hover:text-white transition active:scale-95 text-sm font-bold leading-none shrink-0">
             <span id="headerPlayPauseIcon">⏸</span>
           </button>
 
-          <!-- Fullscreen Toggle (Shortcut: F) -->
           <button id="btnFullscreen" type="button" title="Toggle Fullscreen (Shortcut: F)" class="p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition active:scale-95 shrink-0">
             <svg id="iconFsEnter" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
@@ -612,12 +574,10 @@
             </svg>
           </button>
 
-          <!-- Current store account logout (email hidden on smaller widths to prevent header wrap) -->
           <button id="btnStoreLogout" type="button" title="Switch store account" class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-bold text-slate-200 transition active:scale-95 shrink-0">
             Logout
           </button>
 
-          <!-- Admin Lock Button (Shortcut: Alt + A) -->
           <button id="btnAdminLock" type="button" title="Admin Panel (Shortcut: Alt + A)" class="p-2 sm:p-2.5 rounded-xl bg-brand-crimson/25 hover:bg-brand-crimson/45 border border-brand-crimson/55 text-red-100 hover:text-white transition active:scale-95 flex items-center gap-1.5 shrink-0">
             <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -629,16 +589,10 @@
       </div>
     </header>
 
-    <!-- ===================================================================
-         FULL-STAGE AUTO-ROTATING 5-SLIDE CAROUSEL
-         =================================================================== -->
+    <!-- FULL-STAGE AUTO-ROTATING 5-SLIDE CAROUSEL -->
     <main>
-      <!-- Active Slide Stage -->
-      <div id="slideStage">
-        <!-- Rendered dynamically -->
-      </div>
+      <div id="slideStage"></div>
 
-      <!-- Slide Navigation Pills & Animated Progress Bar -->
       <div class="ks-nav-bar shrink-0 border-t border-white/10 flex flex-wrap items-center justify-between gap-2.5">
         <div id="slideNavPills" class="flex flex-wrap items-center gap-1.5 sm:gap-2"></div>
 
@@ -666,9 +620,7 @@
       </div>
     </main>
 
-    <!-- ===================================================================
-         PERSISTENT BOTTOM SCROLLING ANNOUNCEMENT TICKER
-         =================================================================== -->
+    <!-- PERSISTENT BOTTOM SCROLLING ANNOUNCEMENT TICKER -->
     <footer class="bg-gradient-to-r from-brand-crimsonDark via-brand-crimson to-brand-crimsonDark border-t border-red-400/30 overflow-hidden flex items-center shadow-inner">
       <div class="shrink-0 px-2.5 sm:px-4 py-0.5 ml-2.5 sm:ml-3 mr-2.5 sm:mr-3 rounded-lg bg-black/45 border border-brand-gold/50 text-brand-gold font-display text-xs sm:text-sm font-bold uppercase tracking-widest">
         KS MEATS LIVE
@@ -680,9 +632,7 @@
   </div>
 
 
-  <!-- =====================================================================
-       MODAL 0: CLICKABLE SYNC DIAGNOSTICS POPUP
-       ===================================================================== -->
+  <!-- MODAL 0: SYNC DIAGNOSTICS POPUP -->
   <div id="syncDiagModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
     <div class="w-full max-w-lg my-auto bg-brand-panel border border-white/15 rounded-3xl shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-white/10 bg-[#181C26] flex items-center justify-between gap-2">
@@ -732,9 +682,7 @@
   </div>
 
 
-  <!-- =====================================================================
-       MODAL 1: PIN ENTRY MODAL
-       ===================================================================== -->
+  <!-- MODAL 1: PIN ENTRY MODAL -->
   <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
     <div class="w-full max-w-sm my-auto bg-brand-panel border border-white/15 rounded-3xl shadow-2xl overflow-hidden">
       <div class="p-5 sm:p-6 text-center border-b border-white/10 bg-gradient-to-b from-brand-crimson/20 to-transparent">
@@ -779,13 +727,10 @@
   </div>
 
 
-  <!-- =====================================================================
-       MODAL 2: 4-TAB ADMIN DASHBOARD MODAL
-       ===================================================================== -->
+  <!-- MODAL 2: 4-TAB ADMIN DASHBOARD MODAL -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-4">
     <div class="w-full max-w-6xl bg-brand-panel border border-white/15 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
 
-      <!-- Admin Header -->
       <div class="shrink-0 px-4 sm:px-5 py-3.5 border-b border-white/10 bg-[#181C26] flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div id="adminHeaderLogo" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0"></div>
@@ -801,28 +746,16 @@
         </button>
       </div>
 
-      <!-- 4 Admin Tabs -->
       <div class="shrink-0 px-3 sm:px-4 pt-2.5 border-b border-white/10 bg-[#11141C] flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
-        <button type="button" data-admin-tab="prices" class="admin-tab-btn px-3 sm:px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">
-          1. Prices & Stock
-        </button>
-        <button type="button" data-admin-tab="specials" class="admin-tab-btn px-3 sm:px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">
-          2. Specials & Ticker
-        </button>
-        <button type="button" data-admin-tab="halal" class="admin-tab-btn px-3 sm:px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">
-          3. Halal & Store Info
-        </button>
-        <button type="button" data-admin-tab="sync" class="admin-tab-btn px-3 sm:px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">
-          4. Branding, PIN & Cloud Sync
-        </button>
+        <button type="button" data-admin-tab="prices" class="admin-tab-btn px-3 sm:px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">1. Prices & Stock</button>
+        <button type="button" data-admin-tab="specials" class="admin-tab-btn px-3 sm:px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">2. Specials & Ticker</button>
+        <button type="button" data-admin-tab="halal" class="admin-tab-btn px-3 sm:px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">3. Halal & Store Info</button>
+        <button type="button" data-admin-tab="sync" class="admin-tab-btn px-3 sm:px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">4. Branding, PIN & Cloud Sync</button>
       </div>
 
-      <!-- Admin Tab Content -->
       <div class="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-5">
 
-        <!-- ===============================================================
-             TAB 1: PRICES & STOCK
-             =============================================================== -->
+        <!-- TAB 1: PRICES & STOCK -->
         <div id="tab-prices" class="admin-tab-panel space-y-5">
           <div class="p-4 rounded-2xl bg-brand-card border border-white/10 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
@@ -872,11 +805,8 @@
           <div id="adminProductList" class="space-y-2.5"></div>
         </div>
 
-        <!-- ===============================================================
-             TAB 2: SPECIALS & TICKER (INCLUDES SLIDE INTERVAL)
-             =============================================================== -->
+        <!-- TAB 2: SPECIALS & TICKER -->
         <div id="tab-specials" class="admin-tab-panel hidden space-y-5">
-          <!-- Add Special -->
           <div class="p-4 rounded-2xl bg-brand-card border border-white/10 space-y-3">
             <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">+ Add Opening Special / Combo Offer</h3>
             <form id="addSpecialForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
@@ -886,15 +816,12 @@
                 <input id="newSpecialOldPrice" type="number" min="0" required placeholder="Regular" class="w-1/2 px-2.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
                 <input id="newSpecialNewPrice" type="number" min="0" required placeholder="Offer" class="w-1/2 px-2.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
               </div>
-              <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-crimson hover:bg-red-500 text-white text-sm font-bold transition">
-                + Add Deal
-              </button>
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-crimson hover:bg-red-500 text-white text-sm font-bold transition">+ Add Deal</button>
             </form>
           </div>
 
           <div id="adminSpecialsList" class="space-y-2.5"></div>
 
-          <!-- Auto-Slide Timing & Ticker -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-white/10 space-y-4">
               <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">Auto-Slide Timing & Slides</h3>
@@ -916,18 +843,14 @@
             </div>
 
             <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-white/10 space-y-2.5 flex flex-col">
-              <label for="inputTickerText" class="block text-sm font-bold uppercase tracking-wider text-brand-gold">
-                Bottom Scrolling Ticker Text
-              </label>
+              <label for="inputTickerText" class="block text-sm font-bold uppercase tracking-wider text-brand-gold">Bottom Scrolling Ticker Text</label>
               <textarea id="inputTickerText" rows="7" class="flex-1 w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold"></textarea>
               <p class="text-xs text-slate-400">Separate announcements with " • " for a clean display ticker.</p>
             </div>
           </div>
         </div>
 
-        <!-- ===============================================================
-             TAB 3: HALAL & STORE INFO
-             =============================================================== -->
+        <!-- TAB 3: HALAL & STORE INFO -->
         <div id="tab-halal" class="admin-tab-panel hidden space-y-5">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-emerald-500/30 space-y-3.5">
@@ -983,12 +906,9 @@
           </div>
         </div>
 
-        <!-- ===============================================================
-             TAB 4: BRANDING, PIN & CLOUD SYNC DIAGNOSTICS
-             =============================================================== -->
+        <!-- TAB 4: BRANDING, PIN & CLOUD SYNC -->
         <div id="tab-sync" class="admin-tab-panel hidden space-y-5">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Custom Logo Upload -->
             <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-white/10 space-y-3.5">
               <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">Store Logo Branding</h3>
               <div class="flex flex-wrap sm:flex-nowrap items-center gap-4 p-3 rounded-xl bg-black/30 border border-white/10">
@@ -999,16 +919,13 @@
                       ⬆ Upload Custom Logo
                       <input id="inputLogoUpload" type="file" accept="image/*" class="hidden" />
                     </label>
-                    <button type="button" id="btnResetLogo" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold transition">
-                      Reset to 3D KS Logo
-                    </button>
+                    <button type="button" id="btnResetLogo" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold transition">Reset to 3D KS Logo</button>
                   </div>
                   <p class="text-[11px] text-slate-400">Auto-compressed to max 256×256 for fast Firestore sync.</p>
                 </div>
               </div>
             </div>
 
-            <!-- Change 4-Digit Admin PIN -->
             <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-white/10 space-y-3">
               <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">Change 4-Digit Admin PIN</h3>
               <div class="grid grid-cols-2 gap-2.5">
@@ -1022,7 +939,6 @@
             </div>
           </div>
 
-          <!-- Cloud Sync Diagnostics Card -->
           <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-emerald-500/35 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1030,12 +946,8 @@
                 <p class="text-xs text-slate-400 mt-0.5">Real-time sync across your phone, PC, and store display monitor</p>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button type="button" id="btnForcePushCloud" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition active:scale-95">
-                  ☁ Push / Test Cloud Sync Now
-                </button>
-                <button type="button" id="btnPullCloud" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow transition active:scale-95">
-                  ⬇ Pull Latest from Cloud
-                </button>
+                <button type="button" id="btnForcePushCloud" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition active:scale-95">☁ Push / Test Cloud Sync Now</button>
+                <button type="button" id="btnPullCloud" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow transition active:scale-95">⬇ Pull Latest from Cloud</button>
               </div>
             </div>
 
@@ -1058,19 +970,15 @@
               </div>
             </div>
 
-            <!-- Last Error Box (if any) -->
             <div id="adminSyncErrorBox" class="hidden p-3.5 rounded-xl bg-red-950/75 border border-red-500/40 text-xs text-red-100 space-y-1">
               <div class="font-bold text-red-300">Last Firebase Error:</div>
               <div id="adminSyncErrorText" class="font-mono text-[11px] break-words"></div>
             </div>
 
-            <!-- Visible Firestore Rules Copy Box -->
             <div class="p-3.5 sm:p-4 rounded-xl bg-black/45 border border-white/10 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-brand-gold">Required Firestore Security Rules (Firebase Console → Firestore → Rules)</span>
-                <button type="button" id="btnCopyRules" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition active:scale-95">
-                  📋 Copy Rules
-                </button>
+                <button type="button" id="btnCopyRules" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition active:scale-95">📋 Copy Rules</button>
               </div>
               <div class="ks-table-scroll">
                 <pre id="firestoreRulesCode" class="text-xs font-mono text-emerald-300 bg-black/60 p-3 rounded-lg leading-relaxed">rules_version = '2';
@@ -1086,7 +994,6 @@ service cloud.firestore {
             </div>
           </div>
 
-          <!-- Backup & Factory Reset -->
           <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-white/10 space-y-3">
             <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">Backup & Factory Reset</h3>
             <div class="flex flex-wrap gap-2">
@@ -1095,9 +1002,7 @@ service cloud.firestore {
                 ⬆ Import JSON
                 <input id="inputImportJson" type="file" accept=".json" class="hidden" />
               </label>
-              <button type="button" id="btnResetDefaults" class="px-3.5 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/40 border border-red-500/40 text-red-300 text-xs font-bold transition sm:ml-auto">
-                Reset Defaults
-              </button>
+              <button type="button" id="btnResetDefaults" class="px-3.5 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/40 border border-red-500/40 text-red-300 text-xs font-bold transition sm:ml-auto">Reset Defaults</button>
             </div>
             <div id="resetConfirmBox" class="hidden p-3 rounded-xl bg-red-950/70 border border-red-500/40 flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs text-red-200 font-medium">Restore all default KS MEATS data & reset PIN to 1191?</span>
@@ -1114,42 +1019,39 @@ service cloud.firestore {
   </div>
 
 
-  <!-- =====================================================================
-       MULTI-STORE ACCOUNT LOGIN MODAL
-       ===================================================================== -->
+  <!-- MULTI-STORE ACCOUNT LOGIN MODAL -->
   <div id="storeAuthModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#080A10] p-4">
     <div class="w-full max-w-md my-auto rounded-3xl border border-white/10 bg-[#141821] p-6 sm:p-8 shadow-2xl">
-      <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-600 text-2xl font-black">KS</div>
+      <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-600 text-2xl font-black text-white">KS</div>
       <h2 class="text-center font-display text-3xl font-bold text-white">STORE LOGIN</h2>
       <p class="mt-2 text-center text-sm text-slate-400">Sign in to manage your store's private inventory.</p>
       <div class="mt-6 flex rounded-xl bg-black/30 p-1">
         <button id="authSignInTab" type="button" class="flex-1 rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white">Login</button>
         <button id="authSignUpTab" type="button" class="flex-1 rounded-lg px-3 py-2 text-sm font-bold text-slate-300">Create Store</button>
       </div>
-      <form id="storeAuthForm" class="mt-5 space-y-3">
+      <form id="storeAuthForm" class="mt-5 space-y-3" novalidate>
         <div id="authStoreNameWrap" class="hidden">
           <label class="mb-1 block text-xs font-semibold text-slate-300">Store name</label>
           <input id="authStoreName" type="text" maxlength="60" placeholder="e.g. KS Meat Mart - Branch 2" class="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400" />
         </div>
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-300">Email address</label>
-          <input id="authEmail" type="email" required autocomplete="username" placeholder="store@example.com" class="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400" />
+          <input id="authEmail" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="store@example.com" class="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400" />
         </div>
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-300">Password</label>
-          <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimum 6 characters" class="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400" />
+          <input id="authPassword" type="password" autocomplete="current-password" placeholder="Minimum 6 characters" class="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400" />
         </div>
-        <p id="authError" class="min-h-5 text-xs font-semibold text-red-400"></p>
-        <button id="authSubmit" type="submit" class="w-full rounded-xl bg-red-600 px-4 py-3 font-bold text-white transition hover:bg-red-500">Login to Store</button>
+        <p id="authError" class="min-h-5 text-xs font-semibold text-red-400 break-words"></p>
+        <button id="authSubmit" type="submit" class="w-full rounded-xl bg-red-600 px-4 py-3 font-bold text-white transition hover:bg-red-500 active:scale-95">Login to Store</button>
       </form>
-      <p class="mt-4 text-center text-[11px] leading-relaxed text-slate-500">Each account has its own private products, prices, stock and store settings. Use the same account on the store display and admin device.</p>
+      <p id="authEnvStatus" class="mt-3 text-center text-[11px] text-slate-400"></p>
+      <p class="mt-2 text-center text-[11px] leading-relaxed text-slate-500">Each account has its own private products, prices, stock and store settings. Use the same account on the store display and admin device.</p>
     </div>
   </div>
 
 
-  <!-- =====================================================================
-       TOAST NOTIFICATION BANNER
-       ===================================================================== -->
+  <!-- TOAST NOTIFICATION BANNER -->
   <div id="toast" class="fixed bottom-16 right-4 sm:right-5 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-300 max-w-[calc(100vw-2rem)]">
     <div id="toastInner" class="px-4 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold shadow-xl border border-white/20">
       <span id="toastMessage">Saved!</span>
@@ -1158,11 +1060,49 @@ service cloud.firestore {
 
 
   <!-- =====================================================================
-       APPLICATION JAVASCRIPT (COMPATIBLE WITH JIOSPHERE, DESKTOP, MOBILE)
+       APPLICATION JAVASCRIPT (PURE ES5 FOR FULL JIOSPHERE & TV COMPATIBILITY)
        ===================================================================== -->
   <script>
     (function () {
       'use strict';
+
+      // Safe ES5 helpers for older WebViews / JioSphere
+      function eachEl(list, fn) {
+        if (!list) return;
+        for (var i = 0; i < list.length; i++) {
+          fn(list[i], i);
+        }
+      }
+
+      function extendObj(target) {
+        var out = target || {};
+        for (var i = 1; i < arguments.length; i++) {
+          var src = arguments[i];
+          if (src && typeof src === 'object') {
+            for (var k in src) {
+              if (Object.prototype.hasOwnProperty.call(src, k)) {
+                out[k] = src[k];
+              }
+            }
+          }
+        }
+        return out;
+      }
+
+      function findById(arr, id) {
+        for (var i = 0; i < arr.length; i++) {
+          if (arr[i] && arr[i].id === id) return arr[i];
+        }
+        return null;
+      }
+
+      // Surface any unexpected runtime error directly on the login screen
+      window.onerror = function (msg) {
+        var errEl = document.getElementById('authError');
+        if (errEl && !errEl.textContent) {
+          errEl.textContent = 'Browser script error: ' + msg;
+        }
+      };
 
       // ===================================================================
       // 0. ACCURATE VIEWPORT & JIOSPHERE FULLSCREEN SIZING ENGINE
@@ -1171,9 +1111,10 @@ service cloud.firestore {
         var innerH = window.innerHeight || 0;
         var clientH = document.documentElement ? document.documentElement.clientHeight : 0;
         var vvH = (window.visualViewport && window.visualViewport.height) ? Math.round(window.visualViewport.height) : 0;
-        var candidates = [innerH, clientH, vvH].filter(function (v) { return v > 0; });
-        var h = candidates.length ? Math.min.apply(null, candidates) : innerH;
-        if (h > 0) {
+        var h = innerH;
+        if (clientH > 0 && (h === 0 || clientH < h)) h = clientH;
+        if (vvH > 0 && (h === 0 || vvH < h)) h = vvH;
+        if (h > 0 && document.documentElement && document.documentElement.style) {
           document.documentElement.style.setProperty('--ks-vh', h + 'px');
         }
       }
@@ -1184,14 +1125,14 @@ service cloud.firestore {
         setTimeout(updateViewportHeight, 150);
         setTimeout(updateViewportHeight, 500);
       }, false);
-      if (window.visualViewport) {
+      if (window.visualViewport && window.visualViewport.addEventListener) {
         window.visualViewport.addEventListener('resize', updateViewportHeight, false);
       }
       setTimeout(updateViewportHeight, 300);
       setTimeout(updateViewportHeight, 900);
 
       // ===================================================================
-      // 1. EXACT FIREBASE CONFIG & CONSTANTS
+      // 1. FIREBASE CONFIG & CONSTANTS
       // ===================================================================
       var firebaseConfig = {
         apiKey: "AIzaSyAPi23QJ6dpRpuHbFpCGqrXPW_VK7ClCB8",
@@ -1207,8 +1148,11 @@ service cloud.firestore {
       var activeStoreUid = null;
       var auth = null;
       var authMode = 'signin';
-      var authReady = false;
-      function accountStorageKey() { return STORAGE_KEY + '_' + (activeStoreUid || 'guest'); }
+      var isAuthSubmitting = false;
+
+      function accountStorageKey() {
+        return STORAGE_KEY + '_' + (activeStoreUid || 'guest');
+      }
 
       var SLIDE_META = [
         { id: 'chicken',  label: '1. Chicken & Poultry' },
@@ -1301,7 +1245,7 @@ service cloud.firestore {
       }
 
       // ===================================================================
-      // 3. STATE MANAGEMENT & LOCALSTORAGE
+      // 3. STATE MANAGEMENT & SAFE STORAGE
       // ===================================================================
       function cloneObj(obj) {
         return JSON.parse(JSON.stringify(obj));
@@ -1310,17 +1254,25 @@ service cloud.firestore {
       function mergeWithDefaults(data) {
         var base = cloneObj(DEFAULT_STATE);
         if (!data || typeof data !== 'object') return base;
-        return Object.assign({}, base, data, {
-          store: Object.assign({}, base.store, data.store || {}),
-          enabledSlides: Object.assign({}, base.enabledSlides, data.enabledSlides || {}),
-          products: Array.isArray(data.products) ? data.products : base.products,
-          specials: Array.isArray(data.specials) ? data.specials : base.specials
-        });
+        var merged = extendObj({}, base, data);
+        merged.store = extendObj({}, base.store, data.store || {});
+        merged.enabledSlides = extendObj({}, base.enabledSlides, data.enabledSlides || {});
+        merged.products = Array.isArray(data.products) ? data.products : base.products;
+        merged.specials = Array.isArray(data.specials) ? data.specials : base.specials;
+        return merged;
+      }
+
+      function safeStorageGet(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+
+      function safeStorageSet(key, val) {
+        try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
       }
 
       function loadState() {
         try {
-          var raw = localStorage.getItem(accountStorageKey());
+          var raw = safeStorageGet(accountStorageKey());
           if (!raw) return cloneObj(DEFAULT_STATE);
           return mergeWithDefaults(JSON.parse(raw));
         } catch (err) {
@@ -1330,11 +1282,8 @@ service cloud.firestore {
       }
 
       function saveLocalCache() {
-        try {
-          localStorage.setItem(accountStorageKey(), JSON.stringify(state));
-        } catch (err) {
-          console.error('saveLocalCache error:', err);
-          showToast('Local storage full — try a smaller logo image.', true);
+        if (!safeStorageSet(accountStorageKey(), JSON.stringify(state))) {
+          showToast('Local storage unavailable — using cloud sync only.', true);
         }
       }
 
@@ -1342,7 +1291,36 @@ service cloud.firestore {
       var activeCategoryFilter = 'all';
 
       // ===================================================================
-      // 4. MULTI-STORE FIREBASE AUTH + PRIVATE FIRESTORE DATA
+      // 4. MODAL ELEMENTS (DEFINED EARLY FOR SAFE ACCESS)
+      // ===================================================================
+      var syncDiagModal = document.getElementById('syncDiagModal');
+      var pinModal = document.getElementById('pinModal');
+      var adminModal = document.getElementById('adminModal');
+      var storeAuthModal = document.getElementById('storeAuthModal');
+      var pinErrorMsg = document.getElementById('pinErrorMsg');
+      var enteredPin = '';
+      var pendingAdminTab = 'prices';
+
+      function openModalEl(el) {
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        el.style.display = 'flex';
+      }
+
+      function closeModalEl(el) {
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        el.style.display = 'none';
+      }
+
+      function isModalVisible(el) {
+        return Boolean(el && !el.classList.contains('hidden') && el.style.display !== 'none');
+      }
+
+      // ===================================================================
+      // 5. MULTI-STORE FIREBASE AUTH + PRIVATE FIRESTORE DATA (ES5 PROMISES)
       // ===================================================================
       var db = null;
       var storeDocRef = null;
@@ -1395,7 +1373,7 @@ service cloud.firestore {
         if (pill) pill.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[10px] sm:text-xs font-extrabold uppercase tracking-wider shrink-0 transition active:scale-95 cursor-pointer ' + pillCls;
         if (dot) dot.className = 'w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full ' + dotCls;
         if (status) status.textContent = label;
-        [admStatus, diagStatus].forEach(function (el) {
+        eachEl([admStatus, diagStatus], function (el) {
           if (el) {
             el.textContent = label;
             el.className = 'text-sm font-extrabold mt-1 ' + statusCls;
@@ -1434,51 +1412,55 @@ service cloud.firestore {
         if (b) b.textContent = lastSyncedTimeStr;
       }
 
-      async function pushStateToCloud(showFeedback) {
+      function pushStateToCloud(showFeedback) {
         if (!storeDocRef || !auth || !auth.currentUser) {
           if (showFeedback) showToast('Please log in to sync this store.', true);
-          return false;
+          return Promise.resolve(false);
         }
-        try {
-          setSyncStatus('syncing');
-          var now = Date.now();
-          lastLocalWriteTs = now;
-          var payload = cloneObj(state);
-          payload.updatedAt = now;
-          payload.ownerUid = activeStoreUid;
-          await storeDocRef.set(payload);
+        setSyncStatus('syncing');
+        var now = Date.now();
+        lastLocalWriteTs = now;
+        var payload = cloneObj(state);
+        payload.updatedAt = now;
+        payload.ownerUid = activeStoreUid;
+
+        return storeDocRef.set(payload).then(function () {
           setSyncStatus('live');
           markLastSynced(now);
           if (showFeedback) showToast('This store inventory synced to cloud!');
           return true;
-        } catch (err) {
+        }).catch(function (err) {
           console.error('Firestore write error:', err);
           setSyncStatus(classifyFirebaseError(err), err);
-          if (showFeedback) showToast('Cloud sync failed: ' + (err.code || 'error'), true);
+          if (showFeedback) showToast('Cloud sync failed: ' + (err && err.code ? err.code : 'error'), true);
           return false;
-        }
+        });
       }
 
-      async function pullLatestFromCloud() {
-        if (!storeDocRef) { showToast('Log in first.', true); return; }
-        try {
-          setSyncStatus('syncing');
-          var snap = await storeDocRef.get();
+      function pullLatestFromCloud() {
+        if (!storeDocRef) {
+          showToast('Log in first.', true);
+          return Promise.resolve(false);
+        }
+        setSyncStatus('syncing');
+        return storeDocRef.get().then(function (snap) {
           if (snap.exists) {
             state = mergeWithDefaults(snap.data());
             saveLocalCache();
             renderAll();
-            if (!adminModal.classList.contains('hidden')) populateAdminUI();
+            if (isModalVisible(adminModal)) populateAdminUI();
             setSyncStatus('live');
             markLastSynced(snap.data().updatedAt || Date.now());
             showToast('This store inventory loaded from cloud.');
+            return true;
           } else {
-            await pushStateToCloud(true);
+            return pushStateToCloud(true);
           }
-        } catch (err) {
+        }).catch(function (err) {
           setSyncStatus(classifyFirebaseError(err), err);
-          showToast('Cloud pull failed: ' + (err.code || 'error'), true);
-        }
+          showToast('Cloud pull failed: ' + (err && err.code ? err.code : 'error'), true);
+          return false;
+        });
       }
 
       function saveState(syncToCloud) {
@@ -1487,49 +1469,63 @@ service cloud.firestore {
       }
 
       function showAuthModal(message) {
-        var modal = document.getElementById('storeAuthModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        document.getElementById('authError').textContent = message || '';
+        openModalEl(storeAuthModal);
+        var errEl = document.getElementById('authError');
+        if (errEl) errEl.textContent = message || '';
       }
 
       function hideAuthModal() {
-        var modal = document.getElementById('storeAuthModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        closeModalEl(storeAuthModal);
       }
 
       function setAuthMode(mode) {
         authMode = mode;
         var signup = mode === 'signup';
-        document.getElementById('authStoreNameWrap').classList.toggle('hidden', !signup);
-        document.getElementById('authStoreName').required = signup;
-        document.getElementById('authSubmit').textContent = signup ? 'Create Store Account' : 'Login to Store';
-        document.getElementById('authSignInTab').className = 'flex-1 rounded-lg px-3 py-2 text-sm font-bold ' + (!signup ? 'bg-red-600 text-white' : 'text-slate-300');
-        document.getElementById('authSignUpTab').className = 'flex-1 rounded-lg px-3 py-2 text-sm font-bold ' + (signup ? 'bg-red-600 text-white' : 'text-slate-300');
-        document.getElementById('authError').textContent = '';
-        document.getElementById('authPassword').autocomplete = signup ? 'new-password' : 'current-password';
+        var wrap = document.getElementById('authStoreNameWrap');
+        if (wrap) wrap.classList.toggle('hidden', !signup);
+        var submitBtn = document.getElementById('authSubmit');
+        if (submitBtn && !isAuthSubmitting) submitBtn.textContent = signup ? 'Create Store Account' : 'Login to Store';
+        var inTab = document.getElementById('authSignInTab');
+        var upTab = document.getElementById('authSignUpTab');
+        if (inTab) inTab.className = 'flex-1 rounded-lg px-3 py-2 text-sm font-bold ' + (!signup ? 'bg-red-600 text-white' : 'text-slate-300');
+        if (upTab) upTab.className = 'flex-1 rounded-lg px-3 py-2 text-sm font-bold ' + (signup ? 'bg-red-600 text-white' : 'text-slate-300');
+        var errEl = document.getElementById('authError');
+        if (errEl) errEl.textContent = '';
+        var pwEl = document.getElementById('authPassword');
+        if (pwEl) pwEl.autocomplete = signup ? 'new-password' : 'current-password';
       }
 
-      async function connectStoreAccount(user, isNewAccount) {
+      function connectStoreAccount(user, isNewAccount) {
+        if (!user || !user.uid) return;
+
+        // Avoid duplicate listener attachment if already connected to this exact account
+        if (activeStoreUid === user.uid && unsubscribeStoreSnapshot && !isNewAccount) {
+          hideAuthModal();
+          return;
+        }
+
         activeStoreUid = user.uid;
         hasInitialSnapshot = false;
-        if (unsubscribeStoreSnapshot) { unsubscribeStoreSnapshot(); unsubscribeStoreSnapshot = null; }
+        if (unsubscribeStoreSnapshot) {
+          try { unsubscribeStoreSnapshot(); } catch (e) {}
+          unsubscribeStoreSnapshot = null;
+        }
 
         var accountKey = accountStorageKey();
-        var existingAccountCache = localStorage.getItem(accountKey);
-        if (!existingAccountCache && !localStorage.getItem('ks_meats_first_account_migrated')) {
-          var legacy = localStorage.getItem(STORAGE_KEY);
+        var existingAccountCache = safeStorageGet(accountKey);
+        if (!existingAccountCache && !safeStorageGet('ks_meats_first_account_migrated')) {
+          var legacy = safeStorageGet(STORAGE_KEY);
           if (legacy) {
-            localStorage.setItem(accountKey, legacy);
-            localStorage.setItem('ks_meats_first_account_migrated', '1');
+            safeStorageSet(accountKey, legacy);
+            safeStorageSet('ks_meats_first_account_migrated', '1');
           }
         }
         state = loadState();
         storeDocRef = db.collection('stores').doc(user.uid).collection('data').doc('display');
 
         if (isNewAccount) {
-          var requestedName = document.getElementById('authStoreName').value.trim();
+          var nameInput = document.getElementById('authStoreName');
+          var requestedName = nameInput ? nameInput.value.trim() : '';
           if (requestedName) state.store.name = requestedName;
           state.pin = '1191';
         }
@@ -1539,6 +1535,7 @@ service cloud.firestore {
           logoutBtn.title = 'Switch store account (' + (user.email || 'Store') + ')';
           logoutBtn.innerHTML = 'Logout<span class="hidden 2xl:inline"> · ' + esc(user.email || 'Store') + '</span>';
         }
+
         hideAuthModal();
         renderAll();
         updateViewportHeight();
@@ -1560,7 +1557,7 @@ service cloud.firestore {
             state = mergeWithDefaults(remote);
             saveLocalCache();
             renderAll();
-            if (!adminModal.classList.contains('hidden') && !ownEcho) populateAdminUI();
+            if (isModalVisible(adminModal) && !ownEcho) populateAdminUI();
             setSyncStatus('live');
             markLastSynced(remote.updatedAt || Date.now());
             if (hasInitialSnapshot && !ownEcho) showToast('This store inventory updated live.');
@@ -1573,92 +1570,202 @@ service cloud.firestore {
         });
       }
 
+      function configureBestPersistence() {
+        if (!auth || !firebase.auth || !firebase.auth.Auth || !firebase.auth.Auth.Persistence) {
+          return Promise.resolve('default');
+        }
+        var P = firebase.auth.Auth.Persistence;
+        return auth.setPersistence(P.LOCAL).then(function () {
+          return 'LOCAL';
+        }).catch(function () {
+          return auth.setPersistence(P.SESSION).then(function () {
+            return 'SESSION';
+          }).catch(function () {
+            return auth.setPersistence(P.NONE).then(function () {
+              return 'NONE';
+            }).catch(function () {
+              return 'default';
+            });
+          });
+        });
+      }
+
+      function friendlyAuthError(err) {
+        var code = err && err.code ? err.code : '';
+        var messages = {
+          'auth/email-already-in-use': 'This email already has a store account. Switch to Login tab.',
+          'auth/invalid-email': 'Enter a valid email address (check for spaces).',
+          'auth/weak-password': 'Password must contain at least 6 characters.',
+          'auth/user-not-found': 'No account found with this email. Tap "Create Store" first.',
+          'auth/wrong-password': 'Incorrect email or password.',
+          'auth/invalid-credential': 'Incorrect email or password.',
+          'auth/invalid-login-credentials': 'Incorrect email or password.',
+          'auth/too-many-requests': 'Too many attempts. Please wait a few minutes and try again.',
+          'auth/network-request-failed': 'Network error. Check internet connection on this device.',
+          'auth/operation-not-allowed': 'Email/Password login is disabled in Firebase Console → Authentication.',
+          'auth/operation-not-supported-in-this-environment': 'Browser storage restricted. Retrying in memory mode...',
+          'auth/web-storage-unsupported': 'Browser cookies/storage disabled in JioSphere settings.'
+        };
+        if (messages[code]) return messages[code];
+        return (code ? '[' + code + '] ' : '') + (err && err.message ? err.message : 'Login failed. Please try again.');
+      }
+
+      // Always bind Auth UI listeners regardless of Firebase state so the form NEVER reloads the page
+      document.getElementById('authSignInTab').addEventListener('click', function () { setAuthMode('signin'); });
+      document.getElementById('authSignUpTab').addEventListener('click', function () { setAuthMode('signup'); });
+
+      document.getElementById('storeAuthForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (isAuthSubmitting) return;
+
+        var emailEl = document.getElementById('authEmail');
+        var passEl = document.getElementById('authPassword');
+        var nameEl = document.getElementById('authStoreName');
+        var button = document.getElementById('authSubmit');
+        var error = document.getElementById('authError');
+
+        var email = (emailEl.value || '').replace(/\s+/g, '');
+        emailEl.value = email;
+        var password = passEl.value || '';
+        var storeName = nameEl ? nameEl.value.trim() : '';
+
+        error.textContent = '';
+
+        if (!auth) {
+          error.textContent = 'Firebase is not connected. Check your internet connection and refresh the page.';
+          return;
+        }
+        if (authMode === 'signup' && !storeName) {
+          error.textContent = 'Please enter your store name.';
+          return;
+        }
+        if (!email || email.indexOf('@') === -1 || email.indexOf('.') === -1) {
+          error.textContent = 'Please enter a valid email address.';
+          return;
+        }
+        if (password.length < 6) {
+          error.textContent = 'Password must be at least 6 characters.';
+          return;
+        }
+
+        isAuthSubmitting = true;
+        button.disabled = true;
+        button.textContent = 'Logging in...';
+
+        var timeoutHit = false;
+        var loginTimeout = setTimeout(function () {
+          timeoutHit = true;
+          isAuthSubmitting = false;
+          button.disabled = false;
+          button.textContent = authMode === 'signup' ? 'Create Store Account' : 'Login to Store';
+          error.textContent = 'Login timed out (15s). Check internet connection or JioSphere privacy/cookie settings.';
+        }, 15000);
+
+        function finishSubmit() {
+          clearTimeout(loginTimeout);
+          isAuthSubmitting = false;
+          button.disabled = false;
+          button.textContent = authMode === 'signup' ? 'Create Store Account' : 'Login to Store';
+        }
+
+        function runAuthRequest() {
+          if (authMode === 'signup') {
+            return auth.createUserWithEmailAndPassword(email, password).then(function (cred) {
+              if (timeoutHit) return;
+              state = cloneObj(DEFAULT_STATE);
+              state.store.name = storeName;
+              connectStoreAccount(cred.user, true);
+              return pushStateToCloud(false);
+            });
+          } else {
+            return auth.signInWithEmailAndPassword(email, password).then(function (cred) {
+              if (timeoutHit) return;
+              connectStoreAccount(cred.user, false);
+            });
+          }
+        }
+
+        runAuthRequest().then(function () {
+          finishSubmit();
+        }).catch(function (err) {
+          if (timeoutHit) return;
+          var code = err && err.code ? err.code : '';
+          // Auto-retry with NONE persistence if browser blocks localStorage/IndexedDB (common on file:// or strict TV browsers)
+          if (code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/web-storage-unsupported') {
+            auth.setPersistence(firebase.auth.Auth.Persistence.NONE).then(function () {
+              return runAuthRequest();
+            }).then(function () {
+              finishSubmit();
+            }).catch(function (retryErr) {
+              finishSubmit();
+              error.textContent = friendlyAuthError(retryErr);
+            });
+            return;
+          }
+          finishSubmit();
+          error.textContent = friendlyAuthError(err);
+        });
+      });
+
+      document.getElementById('btnStoreLogout').addEventListener('click', function () {
+        if (auth && auth.currentUser && confirm('Log out of this store account?')) {
+          if (unsubscribeStoreSnapshot) {
+            try { unsubscribeStoreSnapshot(); } catch (e) {}
+            unsubscribeStoreSnapshot = null;
+          }
+          auth.signOut().catch(function () {});
+        }
+      });
+
       function initFirebaseSync() {
+        var envEl = document.getElementById('authEnvStatus');
+        setAuthMode('signin');
+
         try {
           if (!window.firebase || !firebase.auth || !firebase.firestore) {
             setSyncStatus('local', { code: 'sdk-unavailable', message: 'Firebase SDK could not load.' });
-            showAuthModal('Firebase could not load. Check your internet connection and refresh.');
+            showAuthModal('Firebase SDK failed to load. Check internet connection and reload.');
+            if (envEl) envEl.textContent = 'Status: Offline / Firebase scripts blocked';
             return;
           }
+
           if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
           db = firebase.firestore();
           auth = firebase.auth();
           try { db.settings({ experimentalForceLongPolling: true }); } catch (e) {}
-          auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function () {});
-          auth.onAuthStateChanged(async function (user) {
-            if (!user) {
-              activeStoreUid = null;
-              storeDocRef = null;
-              if (unsubscribeStoreSnapshot) { unsubscribeStoreSnapshot(); unsubscribeStoreSnapshot = null; }
-              state = cloneObj(DEFAULT_STATE);
-              renderAll();
-              showAuthModal('');
-              authReady = true;
-              return;
-            }
-            try {
-              await connectStoreAccount(user, false);
-              authReady = true;
-            } catch (err) {
-              showAuthModal(err.message || 'Could not open this store account.');
-            }
-          });
 
-          document.getElementById('authSignInTab').addEventListener('click', function () { setAuthMode('signin'); });
-          document.getElementById('authSignUpTab').addEventListener('click', function () { setAuthMode('signup'); });
-          document.getElementById('storeAuthForm').addEventListener('submit', async function (e) {
-            e.preventDefault();
-            var email = document.getElementById('authEmail').value.trim();
-            var password = document.getElementById('authPassword').value;
-            var button = document.getElementById('authSubmit');
-            var error = document.getElementById('authError');
-            error.textContent = '';
-            button.disabled = true;
-            button.textContent = 'Please wait...';
-            try {
-              if (authMode === 'signup') {
-                var name = document.getElementById('authStoreName').value.trim();
-                if (!name) throw new Error('Enter your store name.');
-                var credential = await auth.createUserWithEmailAndPassword(email, password);
+          if (envEl) envEl.textContent = 'Connected to ksmm-display • Ready to sign in';
+
+          configureBestPersistence().then(function () {
+            auth.onAuthStateChanged(function (user) {
+              if (!user) {
+                activeStoreUid = null;
+                storeDocRef = null;
+                if (unsubscribeStoreSnapshot) {
+                  try { unsubscribeStoreSnapshot(); } catch (e) {}
+                  unsubscribeStoreSnapshot = null;
+                }
                 state = cloneObj(DEFAULT_STATE);
-                state.store.name = name;
-                await connectStoreAccount(credential.user, true);
-                await pushStateToCloud(false);
-              } else {
-                await auth.signInWithEmailAndPassword(email, password);
+                renderAll();
+                showAuthModal('');
+                return;
               }
-            } catch (err) {
-              var messages = {
-                'auth/email-already-in-use': 'This email already has a store account. Please log in.',
-                'auth/invalid-email': 'Enter a valid email address.',
-                'auth/weak-password': 'Password must contain at least 6 characters.',
-                'auth/user-not-found': 'No account found. Create a store account first.',
-                'auth/wrong-password': 'Incorrect email or password.',
-                'auth/invalid-credential': 'Incorrect email or password.',
-                'auth/too-many-requests': 'Too many attempts. Please try again later.'
-              };
-              error.textContent = messages[err.code] || err.message || 'Login failed.';
-            } finally {
-              button.disabled = false;
-              button.textContent = authMode === 'signup' ? 'Create Store Account' : 'Login to Store';
-            }
+              try {
+                connectStoreAccount(user, false);
+              } catch (err) {
+                showAuthModal(err && err.message ? err.message : 'Could not open this store account.');
+              }
+            });
           });
-          document.getElementById('btnStoreLogout').addEventListener('click', async function () {
-            if (auth && auth.currentUser && confirm('Log out of this store account?')) {
-              if (unsubscribeStoreSnapshot) { unsubscribeStoreSnapshot(); unsubscribeStoreSnapshot = null; }
-              await auth.signOut();
-            }
-          });
-          setAuthMode('signin');
         } catch (err) {
           console.error('Firebase initialization error:', err);
           setSyncStatus(classifyFirebaseError(err), err);
-          showAuthModal(err.message || 'Firebase initialization failed.');
+          showAuthModal(err && err.message ? err.message : 'Firebase initialization failed.');
         }
       }
 
       // ===================================================================
-      // 5. UTILITIES (ESCAPE, TOAST, COPY)
+      // 6. UTILITIES (ESCAPE, TOAST, COPY)
       // ===================================================================
       function esc(str) {
         return String(str == null ? '' : str)
@@ -1684,18 +1791,6 @@ service cloud.firestore {
         }, 2800);
       }
 
-      function copyTextSafe(text) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            showToast('Firestore Rules copied!');
-          }).catch(function () {
-            fallbackCopyText(text);
-          });
-        } else {
-          fallbackCopyText(text);
-        }
-      }
-
       function fallbackCopyText(text) {
         var ta = document.createElement('textarea');
         ta.value = text;
@@ -1712,8 +1807,20 @@ service cloud.firestore {
         document.body.removeChild(ta);
       }
 
+      function copyTextSafe(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('Firestore Rules copied!');
+          }).catch(function () {
+            fallbackCopyText(text);
+          });
+        } else {
+          fallbackCopyText(text);
+        }
+      }
+
       // ===================================================================
-      // 6. LIVE CLOCK
+      // 7. LIVE CLOCK
       // ===================================================================
       function updateClock() {
         var now = new Date();
@@ -1726,7 +1833,7 @@ service cloud.firestore {
       }
 
       // ===================================================================
-      // 7. FULL-STAGE 5-SLIDE RENDERERS (ADAPTIVE TO EVERY DISPLAY SIZE)
+      // 8. FULL-STAGE 5-SLIDE RENDERERS
       // ===================================================================
       function renderPriceGridSlide(categoryKey, title, subtitle, icon, accentGrad) {
         var curr = esc(state.store.currency);
@@ -1936,7 +2043,7 @@ service cloud.firestore {
       }
 
       // ===================================================================
-      // 8. SLIDESHOW ENGINE
+      // 9. SLIDESHOW ENGINE
       // ===================================================================
       var currentSlidePos = 0;
       var slideElapsedMs = 0;
@@ -1978,9 +2085,9 @@ service cloud.firestore {
           );
         }).join('');
 
-        pillsEl.querySelectorAll('button').forEach(function (btn) {
+        eachEl(pillsEl.querySelectorAll('button'), function (btn) {
           btn.addEventListener('click', function () {
-            currentSlidePos = Number(btn.dataset.slidePos);
+            currentSlidePos = Number(btn.getAttribute('data-slide-pos'));
             slideElapsedMs = 0;
             renderActiveSlide();
           });
@@ -2020,7 +2127,7 @@ service cloud.firestore {
         clearInterval(slideTickTimer);
         var tickMs = 100;
         slideTickTimer = setInterval(function () {
-          var modalOpen = !pinModal.classList.contains('hidden') || !adminModal.classList.contains('hidden') || !syncDiagModal.classList.contains('hidden');
+          var modalOpen = isModalVisible(pinModal) || isModalVisible(adminModal) || isModalVisible(syncDiagModal) || isModalVisible(storeAuthModal);
           if (!state.autoPlay || modalOpen) return;
 
           var totalMs = Math.max(4, Math.min(30, Number(state.slideIntervalSec) || 8)) * 1000;
@@ -2040,7 +2147,7 @@ service cloud.firestore {
       document.getElementById('btnHeaderPlayPause').addEventListener('click', toggleAutoPlay);
 
       // ===================================================================
-      // 9. RENDER HEADER & TICKER
+      // 10. RENDER HEADER & TICKER
       // ===================================================================
       function renderChrome() {
         renderLogoInto(document.getElementById('headerLogoSlot'), 'hdr');
@@ -2060,15 +2167,8 @@ service cloud.firestore {
       }
 
       // ===================================================================
-      // 10. CROSS-BROWSER FULLSCREEN (JIOSPHERE COMPATIBLE), DIAGNOSTICS & PIN
+      // 11. CROSS-BROWSER FULLSCREEN, DIAGNOSTICS & PIN MODAL
       // ===================================================================
-      var syncDiagModal = document.getElementById('syncDiagModal');
-      var pinModal = document.getElementById('pinModal');
-      var adminModal = document.getElementById('adminModal');
-      var pinErrorMsg = document.getElementById('pinErrorMsg');
-      var enteredPin = '';
-      var pendingAdminTab = 'prices';
-
       function getFullscreenElement() {
         return document.fullscreenElement ||
           document.webkitFullscreenElement ||
@@ -2123,7 +2223,7 @@ service cloud.firestore {
       }
 
       document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
-      ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(function (evt) {
+      eachEl(['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'], function (evt) {
         document.addEventListener(evt, syncFullscreenUI, false);
       });
 
@@ -2131,20 +2231,17 @@ service cloud.firestore {
       document.getElementById('btnSyncPill').addEventListener('click', function () {
         document.getElementById('diagLastSynced').textContent = lastSyncedTimeStr;
         setSyncStatus(currentSyncMode, lastSyncError);
-        syncDiagModal.classList.remove('hidden');
-        syncDiagModal.classList.add('flex');
+        openModalEl(syncDiagModal);
       });
       document.getElementById('btnCloseSyncDiag').addEventListener('click', function () {
-        syncDiagModal.classList.add('hidden');
-        syncDiagModal.classList.remove('flex');
+        closeModalEl(syncDiagModal);
       });
       document.getElementById('btnDiagTestPush').addEventListener('click', function () {
         saveLocalCache();
         pushStateToCloud(true);
       });
       document.getElementById('btnDiagOpenAdmin').addEventListener('click', function () {
-        syncDiagModal.classList.add('hidden');
-        syncDiagModal.classList.remove('flex');
+        closeModalEl(syncDiagModal);
         pendingAdminTab = 'sync';
         openPinModal();
       });
@@ -2154,17 +2251,15 @@ service cloud.firestore {
         enteredPin = '';
         pinErrorMsg.textContent = '';
         updatePinDots();
-        pinModal.classList.remove('hidden');
-        pinModal.classList.add('flex');
+        openModalEl(pinModal);
       }
 
       function closePinModal() {
-        pinModal.classList.add('hidden');
-        pinModal.classList.remove('flex');
+        closeModalEl(pinModal);
       }
 
       function updatePinDots() {
-        document.querySelectorAll('#pinDots .pin-dot').forEach(function (dot, i) {
+        eachEl(document.querySelectorAll('#pinDots .pin-dot'), function (dot, i) {
           dot.classList.toggle('bg-brand-gold', i < enteredPin.length);
           dot.classList.toggle('border-brand-gold', i < enteredPin.length);
           dot.classList.toggle('scale-110', i < enteredPin.length);
@@ -2196,32 +2291,33 @@ service cloud.firestore {
       document.getElementById('btnClosePin').addEventListener('click', closePinModal);
       document.getElementById('btnPinClear').addEventListener('click', function () { enteredPin = ''; pinErrorMsg.textContent = ''; updatePinDots(); });
       document.getElementById('btnPinBack').addEventListener('click', function () { enteredPin = enteredPin.slice(0, -1); updatePinDots(); });
-      document.querySelectorAll('.pin-key').forEach(function (b) {
-        b.addEventListener('click', function () { handlePinDigit(b.dataset.pinKey); });
+      eachEl(document.querySelectorAll('.pin-key'), function (b) {
+        b.addEventListener('click', function () { handlePinDigit(b.getAttribute('data-pin-key')); });
       });
 
       // Global Keyboard Shortcuts
       document.addEventListener('keydown', function (e) {
+        if (isModalVisible(storeAuthModal)) return;
+
         if (e.altKey && e.key && e.key.toLowerCase() === 'a') {
           e.preventDefault();
-          if (adminModal.classList.contains('hidden')) {
+          if (!isModalVisible(adminModal)) {
             pendingAdminTab = 'prices';
             openPinModal();
           }
           return;
         }
-        if (!pinModal.classList.contains('hidden')) {
+        if (isModalVisible(pinModal)) {
           if (/^[0-9]$/.test(e.key)) handlePinDigit(e.key);
           else if (e.key === 'Backspace') { enteredPin = enteredPin.slice(0, -1); updatePinDots(); }
           else if (e.key === 'Escape') closePinModal();
           return;
         }
-        if (!syncDiagModal.classList.contains('hidden')) {
-          if (e.key === 'Escape') { syncDiagModal.classList.add('hidden'); syncDiagModal.classList.remove('flex'); }
+        if (isModalVisible(syncDiagModal)) {
+          if (e.key === 'Escape') closeModalEl(syncDiagModal);
           return;
         }
-        if (!adminModal.classList.contains('hidden')) return;
-        if (!document.getElementById('storeAuthModal').classList.contains('hidden')) return;
+        if (isModalVisible(adminModal)) return;
 
         if (e.key === 'ArrowRight') nextSlide();
         else if (e.key === 'ArrowLeft') prevSlide();
@@ -2230,33 +2326,31 @@ service cloud.firestore {
       });
 
       // ===================================================================
-      // 11. 4-TAB ADMIN DASHBOARD LOGIC
+      // 12. 4-TAB ADMIN DASHBOARD LOGIC
       // ===================================================================
       function openAdminModal(initialTab) {
         populateAdminUI();
         switchAdminTab(initialTab || 'prices');
-        adminModal.classList.remove('hidden');
-        adminModal.classList.add('flex');
+        openModalEl(adminModal);
       }
 
       function closeAdminModal() {
-        adminModal.classList.add('hidden');
-        adminModal.classList.remove('flex');
+        closeModalEl(adminModal);
       }
 
       function switchAdminTab(tabName) {
-        document.querySelectorAll('.admin-tab-panel').forEach(function (p) {
+        eachEl(document.querySelectorAll('.admin-tab-panel'), function (p) {
           p.classList.toggle('hidden', p.id !== 'tab-' + tabName);
         });
-        document.querySelectorAll('.admin-tab-btn').forEach(function (b) {
-          var active = b.dataset.adminTab === tabName;
+        eachEl(document.querySelectorAll('.admin-tab-btn'), function (b) {
+          var active = b.getAttribute('data-admin-tab') === tabName;
           b.className = 'admin-tab-btn px-3 sm:px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap ' +
             (active ? 'border-brand-gold text-brand-gold bg-white/5' : 'border-transparent text-slate-400 hover:text-white');
         });
       }
 
-      document.querySelectorAll('.admin-tab-btn').forEach(function (b) {
-        b.addEventListener('click', function () { switchAdminTab(b.dataset.adminTab); });
+      eachEl(document.querySelectorAll('.admin-tab-btn'), function (b) {
+        b.addEventListener('click', function () { switchAdminTab(b.getAttribute('data-admin-tab')); });
       });
 
       function renderSlideToggles() {
@@ -2270,9 +2364,9 @@ service cloud.firestore {
           );
         }).join('');
 
-        list.querySelectorAll('[data-slide-toggle]').forEach(function (cb) {
+        eachEl(list.querySelectorAll('[data-slide-toggle]'), function (cb) {
           cb.addEventListener('change', function () {
-            var id = cb.dataset.slideToggle;
+            var id = cb.getAttribute('data-slide-toggle');
             state.enabledSlides[id] = cb.checked;
             var anyOn = SLIDE_META.some(function (s) { return state.enabledSlides[s.id]; });
             if (!anyOn) {
@@ -2357,20 +2451,20 @@ service cloud.firestore {
           );
         }).join('');
 
-        container.querySelectorAll('[data-prod-id]').forEach(function (row) {
-          var id = row.dataset.prodId;
-          var prod = state.products.find(function (p) { return p.id === id; });
+        eachEl(container.querySelectorAll('[data-prod-id]'), function (row) {
+          var id = row.getAttribute('data-prod-id');
+          var prod = findById(state.products, id);
           if (!prod) return;
 
-          row.querySelectorAll('[data-field]').forEach(function (inp) {
+          eachEl(row.querySelectorAll('[data-field]'), function (inp) {
             inp.addEventListener('input', function () {
-              var f = inp.dataset.field;
+              var f = inp.getAttribute('data-field');
               prod[f] = f === 'price' ? Math.max(0, Number(inp.value) || 0) : inp.value;
             });
           });
-          row.querySelectorAll('[data-adjust]').forEach(function (btn) {
+          eachEl(row.querySelectorAll('[data-adjust]'), function (btn) {
             btn.addEventListener('click', function () {
-              prod.price = Math.max(0, Number(prod.price) + Number(btn.dataset.adjust));
+              prod.price = Math.max(0, Number(prod.price) + Number(btn.getAttribute('data-adjust')));
               row.querySelector('[data-field="price"]').value = prod.price;
             });
           });
@@ -2385,19 +2479,19 @@ service cloud.firestore {
         });
       }
 
-      document.querySelectorAll('.cat-filter-btn').forEach(function (btn) {
+      eachEl(document.querySelectorAll('.cat-filter-btn'), function (btn) {
         btn.addEventListener('click', function () {
-          activeCategoryFilter = btn.dataset.catFilter;
-          document.querySelectorAll('.cat-filter-btn').forEach(function (b) {
-            var active = b.dataset.catFilter === activeCategoryFilter;
+          activeCategoryFilter = btn.getAttribute('data-cat-filter');
+          eachEl(document.querySelectorAll('.cat-filter-btn'), function (b) {
+            var active = b.getAttribute('data-cat-filter') === activeCategoryFilter;
             b.className = 'cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold ' + (active ? 'bg-brand-crimson text-white' : 'bg-white/5 text-slate-300 hover:bg-white/10');
           });
           renderAdminProducts();
         });
       });
 
-      document.querySelectorAll('.curr-preset').forEach(function (btn) {
-        btn.addEventListener('click', function () { document.getElementById('inputCurrency').value = btn.dataset.curr; });
+      eachEl(document.querySelectorAll('.curr-preset'), function (btn) {
+        btn.addEventListener('click', function () { document.getElementById('inputCurrency').value = btn.getAttribute('data-curr'); });
       });
 
       document.getElementById('addItemForm').addEventListener('submit', function (e) {
@@ -2437,12 +2531,12 @@ service cloud.firestore {
           );
         }).join('');
 
-        list.querySelectorAll('[data-sp-id]').forEach(function (row) {
-          var sp = state.specials.find(function (s) { return s.id === row.dataset.spId; });
+        eachEl(list.querySelectorAll('[data-sp-id]'), function (row) {
+          var sp = findById(state.specials, row.getAttribute('data-sp-id'));
           if (!sp) return;
-          row.querySelectorAll('[data-sp-f]').forEach(function (inp) {
+          eachEl(row.querySelectorAll('[data-sp-f]'), function (inp) {
             inp.addEventListener('input', function () {
-              var f = inp.dataset.spF;
+              var f = inp.getAttribute('data-sp-f');
               sp[f] = (f === 'oldPrice' || f === 'newPrice') ? Math.max(0, Number(inp.value) || 0) : inp.value;
             });
           });
@@ -2499,17 +2593,17 @@ service cloud.firestore {
         });
       }
 
-      document.getElementById('inputLogoUpload').addEventListener('change', async function (e) {
+      document.getElementById('inputLogoUpload').addEventListener('change', function (e) {
         var file = e.target.files && e.target.files[0];
         if (!file) return;
-        try {
-          state.customLogoDataUrl = await compressLogoFile(file);
+        compressLogoFile(file).then(function (dataUrl) {
+          state.customLogoDataUrl = dataUrl;
           renderLogoInto(document.getElementById('adminLogoPreview'), 'admprev');
           renderLogoInto(document.getElementById('adminHeaderLogo'), 'admhdr');
           showToast('Logo compressed! Click Save & Sync to apply.');
-        } catch (err) {
+        }).catch(function () {
           showToast('Could not process logo image.', true);
-        }
+        });
         e.target.value = '';
       });
 
@@ -2595,7 +2689,7 @@ service cloud.firestore {
       });
 
       // ---- SAVE & SYNC DISPLAY ----
-      document.getElementById('btnSaveAndClose').addEventListener('click', async function () {
+      document.getElementById('btnSaveAndClose').addEventListener('click', function () {
         state.store.currency = document.getElementById('inputCurrency').value || '₹';
         state.slideIntervalSec = Math.max(4, Math.min(30, Number(document.getElementById('inputSlideInterval').value) || 8));
         state.autoPlay = document.getElementById('inputAutoPlay').checked;
@@ -2616,16 +2710,17 @@ service cloud.firestore {
         renderAll();
         closeAdminModal();
 
-        var synced = await pushStateToCloud(false);
-        if (synced) {
-          showToast('Saved & synced live to Cloud!');
-        } else {
-          showToast('Saved locally! Check Cloud Sync status for Firestore details.', true);
-        }
+        pushStateToCloud(false).then(function (synced) {
+          if (synced) {
+            showToast('Saved & synced live to Cloud!');
+          } else {
+            showToast('Saved locally! Check Cloud Sync status for Firestore details.', true);
+          }
+        });
       });
 
       // ===================================================================
-      // 12. INITIALIZE IMMEDIATELY (OFFLINE-FIRST + REAL-TIME CLOUD SYNC)
+      // 13. INITIALIZE IMMEDIATELY
       // ===================================================================
       updateClock();
       setInterval(updateClock, 1000);
