@@ -2,10 +2,11 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <title>KS MEATS — Live Digital Display Monitor</title>
 
-  <!-- Google Fonts: Inter & Oswald for crisp 10-20ft TV legibility -->
+  <!-- Google Fonts: Inter & Oswald for crisp 10-20ft monitor legibility -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
@@ -18,8 +19,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Oswald', 'Inter', 'sans-serif']
+            sans: ['Inter', 'Arial', 'sans-serif'],
+            display: ['Oswald', 'Inter', 'Arial', 'sans-serif']
           },
           colors: {
             brand: {
@@ -37,376 +38,627 @@
     };
   </script>
 
-  <!-- Firebase v10.12.2 COMPAT SDK (Works on file://, Android Acode, Smart TVs, WebViews, Iframes) -->
+  <!-- Firebase v10.12.2 COMPAT SDK (Works on file://, Android, JioSphere, Smart Displays, WebViews) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <style>
+    /* =====================================================================
+       UNIVERSAL RESET & BROWSER COMPATIBILITY (JioSphere, Chrome, Safari, Edge)
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --ks-vh: 100vh;
+    }
+
+    html {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #0B0D12;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      min-height: var(--ks-vh, 100vh);
+      margin: 0;
+      padding: 0;
+      background-color: #0B0D12;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
     /* Clean dark scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0B0D12; }
     ::-webkit-scrollbar-thumb { background: #2D3446; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #D61F3C; }
 
-    /* Seamless bottom marquee ticker */
+    /* Hardware-accelerated seamless bottom marquee ticker */
+    @-webkit-keyframes marqueeScroll {
+      0% { -webkit-transform: translate3d(0%, 0, 0); transform: translate3d(0%, 0, 0); }
+      100% { -webkit-transform: translate3d(-50%, 0, 0); transform: translate3d(-50%, 0, 0); }
+    }
     @keyframes marqueeScroll {
-      0% { transform: translateX(0%); }
-      100% { transform: translateX(-50%); }
+      0% { -webkit-transform: translate3d(0%, 0, 0); transform: translate3d(0%, 0, 0); }
+      100% { -webkit-transform: translate3d(-50%, 0, 0); transform: translate3d(-50%, 0, 0); }
+    }
+    .marquee-container {
+      min-width: 0;
+      overflow: hidden;
     }
     .marquee-track {
+      display: -webkit-box;
+      display: -ms-flexbox;
       display: flex;
+      width: -webkit-max-content;
       width: max-content;
+      will-change: transform;
+      -webkit-animation: marqueeScroll 36s linear infinite;
       animation: marqueeScroll 36s linear infinite;
     }
     .marquee-container:hover .marquee-track {
+      -webkit-animation-play-state: paused;
       animation-play-state: paused;
     }
 
     /* Smooth slide entrance */
+    @-webkit-keyframes slideStageIn {
+      0% { opacity: 0; -webkit-transform: translate3d(0, 10px, 0); transform: translate3d(0, 10px, 0); }
+      100% { opacity: 1; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
+    }
     @keyframes slideStageIn {
-      0% { opacity: 0; transform: translateY(12px) scale(0.99); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0; -webkit-transform: translate3d(0, 10px, 0); transform: translate3d(0, 10px, 0); }
+      100% { opacity: 1; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
     }
     .slide-stage-animate {
-      animation: slideStageIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      -webkit-animation: slideStageIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: slideStageIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     /* Halal badge shimmer */
+    @-webkit-keyframes halalShimmer {
+      0% { -webkit-transform: translateX(-130%) skewX(-20deg); transform: translateX(-130%) skewX(-20deg); }
+      100% { -webkit-transform: translateX(230%) skewX(-20deg); transform: translateX(230%) skewX(-20deg); }
+    }
     @keyframes halalShimmer {
-      0% { transform: translateX(-130%) skewX(-20deg); }
-      100% { transform: translateX(230%) skewX(-20deg); }
+      0% { -webkit-transform: translateX(-130%) skewX(-20deg); transform: translateX(-130%) skewX(-20deg); }
+      100% { -webkit-transform: translateX(230%) skewX(-20deg); transform: translateX(230%) skewX(-20deg); }
     }
     .halal-shimmer::after {
       content: '';
       position: absolute;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       width: 42%;
       background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.25), transparent);
+      -webkit-animation: halalShimmer 3.8s ease-in-out infinite;
       animation: halalShimmer 3.8s ease-in-out infinite;
       pointer-events: none;
     }
 
     /* 3D Logo drop shadow */
     .ks-logo-3d {
+      -webkit-filter: drop-shadow(0 8px 16px rgba(214, 31, 60, 0.42));
       filter: drop-shadow(0 8px 16px rgba(214, 31, 60, 0.42));
     }
 
-    /* ================================================================
-       RESPONSIVE DISPLAY PATCH — desktop, Smart TV, JioSphere, mobile
-       Keep the original design and application logic; avoid viewport
-       clipping in browsers with incomplete 100vh / flex implementations.
-       ================================================================ */
-    html {
-      width: 100%;
-      min-height: 100%;
-      -webkit-text-size-adjust: 100%;
-      text-size-adjust: 100%;
-    }
-    body {
-      width: 100%;
-      min-width: 0;
-      min-height: 100vh;
-      margin: 0;
-      overflow-x: hidden;
-      overflow-y: auto;
-    }
+    /* =====================================================================
+       MAIN APP FULL-SCREEN SHELL (32" MarQ Monitor, JioSphere, Desktop,
+       Laptop, Tablet, Mobile — Zero Blank Space, Zero Horizontal Scroll)
+       ===================================================================== */
     #displayApp {
       width: 100%;
-      min-width: 0;
-      min-height: var(--ks-viewport-height, 100vh);
-      height: auto !important;
-      box-sizing: border-box;
-    }
-    #displayApp > header,
-    #displayApp > footer,
-    #displayApp > main {
-      min-width: 0;
       max-width: 100%;
-      box-sizing: border-box;
+      min-width: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      min-height: var(--ks-vh, 100vh);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: #0B0D12;
+      background-image:
+        radial-gradient(ellipse at top right, rgba(214, 31, 60, 0.16), transparent 46%),
+        radial-gradient(ellipse at bottom left, rgba(16, 185, 129, 0.10), transparent 42%);
     }
+
     #displayApp > header {
       flex: 0 0 auto;
-      flex-wrap: wrap;
-      row-gap: 10px;
-    }
-    #displayApp > header > div:last-child {
-      flex-wrap: wrap;
+      width: 100%;
+      max-width: 100%;
       min-width: 0;
+      background-color: rgba(17, 21, 30, 0.96);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      padding: clamp(8px, 1.1vh, 14px) clamp(12px, 1.8vw, 32px);
     }
+
     #displayApp > main {
       flex: 1 1 auto;
-      min-height: 0;
-      overflow: visible;
-    }
-    #slideStage {
+      width: 100%;
+      max-width: 100%;
       min-width: 0;
       min-height: 0;
-      height: auto;
-      overflow-x: hidden !important;
-      overflow-y: auto !important;
-      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(8px, 1.3vh, 18px) clamp(12px, 1.8vw, 32px) clamp(6px, 0.9vh, 12px);
+    }
+
+    #displayApp > footer {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding-top: clamp(6px, 0.9vh, 10px);
+      padding-bottom: clamp(6px, 0.9vh, 10px);
+    }
+
+    #slideStage {
+      flex: 1 1 auto;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
     }
+
     #slideStage > * {
       min-width: 0;
       max-width: 100%;
-      box-sizing: border-box;
     }
-    #slideStage .grid,
-    #slideStage [class*="grid-cols"] {
-      min-width: 0;
-    }
+
     #slideStage img,
     #slideStage svg {
       max-width: 100%;
     }
+
+    /* Fluid typography for crisp legibility across phone -> 32" Monitor */
+    .ks-store-title {
+      font-size: clamp(1.25rem, 2.2vw, 2.5rem);
+      line-height: 1.05;
+    }
+    .ks-store-tagline {
+      font-size: clamp(0.68rem, 0.85vw, 0.9rem);
+    }
+    .ks-clock-time {
+      font-size: clamp(1.1rem, 1.85vw, 2.15rem);
+      line-height: 1.05;
+    }
+    .ks-slide-heading {
+      font-size: clamp(1.2rem, 2vw, 2.25rem);
+      line-height: 1.1;
+    }
+    .ks-slide-sub {
+      font-size: clamp(0.72rem, 0.95vw, 0.95rem);
+    }
+    .ks-item-name {
+      font-size: clamp(1rem, 1.45vw, 1.75rem);
+      line-height: 1.2;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    .ks-item-cut {
+      font-size: clamp(0.75rem, 0.92vw, 0.98rem);
+    }
+    .ks-item-price {
+      font-size: clamp(1.65rem, 2.8vw, 3.35rem);
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .ks-special-title {
+      font-size: clamp(1.35rem, 2vw, 2.25rem);
+      line-height: 1.15;
+    }
+    .ks-special-price {
+      font-size: clamp(2rem, 3.2vw, 3.6rem);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    /* Responsive Price Grid: fills full 32" screen cleanly without dead gaps */
+    .ks-price-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(10px, 1.3vh, 16px);
+      width: 100%;
+      min-width: 0;
+    }
+
+    .ks-price-card {
+      padding: clamp(12px, 1.6vh, 22px) clamp(14px, 1.5vw, 24px);
+    }
+
+    /* Responsive Specials Grid */
+    .ks-specials-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(12px, 1.5vw, 20px);
+      width: 100%;
+      min-width: 0;
+    }
+
+    /* Slide Navigation Bar */
+    .ks-nav-bar {
+      margin-top: clamp(8px, 1vh, 12px);
+      padding-top: clamp(6px, 0.8vh, 10px);
+    }
+
     #slideNavPills {
       min-width: 0;
       max-width: 100%;
     }
-    #slideNavPills button {
-      white-space: normal;
-    }
-    .marquee-container {
-      min-width: 0;
-    }
-    .marquee-track {
-      -webkit-animation: marqueeScroll 36s linear infinite;
-      animation: marqueeScroll 36s linear infinite;
-    }
 
-    /* Keep admin dialogs usable when the screen is short or narrow. */
+    /* Modals & Admin Tables: always scrollable and never clipped */
     #syncDiagModal,
     #pinModal,
     #adminModal,
     #storeAuthModal {
       overflow-y: auto;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
     }
+
     #adminModal > div {
-      max-height: calc(var(--ks-viewport-height, 100vh) - 16px);
+      height: calc(var(--ks-vh, 100vh) - 16px);
+      max-height: calc(var(--ks-vh, 100vh) - 16px);
       min-height: 0;
     }
+
     #adminModal .flex-1.overflow-y-auto {
       min-height: 0;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
     }
 
-    /* Small screens and portrait displays: natural page height, no clipping. */
+    .ks-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Keyboard / D-Pad / Remote accessibility focus ring */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid #FACC15;
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       BREAKPOINT 1: MOBILE PHONES (< 768px)
+       Natural full-page scroll, touch-friendly controls, no trapped panes
+       ===================================================================== */
     @media (max-width: 767px) {
       #displayApp {
-        height: auto !important;
-        min-height: var(--ks-viewport-height, 100vh);
+        height: auto;
+        min-height: var(--ks-vh, 100vh);
+        overflow: visible;
       }
       #displayApp > main {
         overflow: visible;
-        padding-left: 12px;
-        padding-right: 12px;
       }
       #slideStage {
-        overflow: visible !important;
+        overflow: visible;
       }
-      #slideStage > * {
+      .ks-header-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .ks-header-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+      }
+      .ks-header-controls {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      #slideNavPills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        width: 100%;
+        -webkit-overflow-scrolling: touch;
+      }
+      #slideNavPills button {
         flex: 0 0 auto;
+        white-space: nowrap;
+        min-height: 36px;
       }
-      #displayApp > header {
-        padding-left: 12px;
-        padding-right: 12px;
-      }
-      #displayApp > footer {
-        min-height: 42px;
+      button {
+        min-height: 38px;
       }
     }
 
-    /* Wide TV / landscape: use available screen height but let the slide
-       region scroll if a browser reports a smaller usable viewport. */
-    @media (min-width: 768px) {
+    /* =====================================================================
+       BREAKPOINT 2: TABLETS (768px – 1023px)
+       Auto-adapts to 2-column grids and balanced layout
+       ===================================================================== */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .ks-price-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .ks-specials-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* =====================================================================
+       BREAKPOINT 3: LANDSCAPE TABLETS, LAPTOPS, DESKTOPS & 32" MONITOR
+       Full-screen locked viewport with zero wasted blank space
+       ===================================================================== */
+    @media (min-width: 768px) and (min-height: 500px) {
+      body {
+        overflow: hidden;
+      }
       #displayApp {
-        height: var(--ks-viewport-height, 100vh) !important;
-        min-height: var(--ks-viewport-height, 100vh);
+        height: 100vh;
+        height: 100dvh;
+        height: var(--ks-vh, 100vh);
+        max-height: var(--ks-vh, 100vh);
+        overflow: hidden;
       }
       #displayApp > main {
+        flex: 1 1 0%;
         min-height: 0;
         overflow: hidden;
       }
       #slideStage {
-        flex: 1 1 auto;
+        flex: 1 1 0%;
         min-height: 0;
-        overflow-y: auto !important;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .ks-price-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: minmax(clamp(74px, 12.5vh, 155px), 1fr);
+        align-content: stretch;
+      }
+      .ks-specials-grid {
+        align-items: stretch;
       }
     }
 
-    /* Smart-TV fit: compact the active slide slightly so card bottoms do not
-       sit underneath the fixed navigation/footer on browsers with a reduced
-       usable viewport (common on Android TV / JioSphere). */
-    @media (min-width: 768px) and (max-height: 1000px) {
-      #slideStage {
-        zoom: 0.88;
-        overflow-y: auto !important;
+    @media (min-width: 1024px) {
+      .ks-specials-grid {
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       }
     }
 
-    @media (min-width: 1600px) {
-      #displayApp > header {
-        padding-left: clamp(20px, 2vw, 48px);
-        padding-right: clamp(20px, 2vw, 48px);
-      }
-      #displayApp > main {
-        padding-left: clamp(20px, 2vw, 48px);
-        padding-right: clamp(20px, 2vw, 48px);
-      }
-      #slideStage {
-        scrollbar-width: thin;
+    /* Wide 32-inch Monitor / Large Desktop (1440px+): use 3 columns if 7+ items */
+    @media (min-width: 1440px) {
+      .ks-price-grid.ks-grid-dense {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
-    @media (max-height: 650px) and (min-width: 768px) {
+    /* =====================================================================
+       SHORT-HEIGHT LANDSCAPE FIT (1366x768 Laptops & JioSphere Scaled Mode)
+       Prevents vertical clipping without distorting layout via zoom
+       ===================================================================== */
+    @media (min-width: 768px) and (max-height: 760px) {
       #displayApp > header {
         padding-top: 6px;
         padding-bottom: 6px;
       }
       #displayApp > main {
-        padding-top: 8px;
-        padding-bottom: 6px;
+        padding-top: 6px;
+        padding-bottom: 4px;
       }
       #displayApp > footer {
         padding-top: 5px;
         padding-bottom: 5px;
       }
-      #slideStage {
+      .ks-slide-banner {
+        margin-bottom: 8px !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+      }
+      .ks-price-grid {
+        gap: 8px;
+        grid-auto-rows: minmax(64px, 1fr);
+      }
+      .ks-price-card {
+        padding: 8px 14px;
+      }
+      .ks-nav-bar {
+        margin-top: 6px;
+        padding-top: 6px;
+      }
+    }
+
+    /* Very short height (e.g., JioSphere 540p scaled viewport on 32" display) */
+    @media (min-width: 768px) and (max-height: 600px) {
+      #headerLogoSlot {
+        width: 38px !important;
+        height: 38px !important;
+      }
+      .ks-store-title {
+        font-size: 1.35rem;
+      }
+      .ks-halal-pill {
+        padding: 4px 10px !important;
+      }
+      .ks-halal-circle {
+        width: 30px !important;
+        height: 30px !important;
+      }
+      .ks-item-name {
+        font-size: 1rem;
+      }
+      .ks-item-price {
+        font-size: 1.7rem;
+      }
+      .ks-price-grid {
+        grid-auto-rows: minmax(56px, 1fr);
+      }
+    }
+
+    /* Landscape mobile phones (short height < 500px): allow full page scroll */
+    @media (max-height: 499px) {
+      body {
         overflow-y: auto !important;
       }
-    }
-
-    /* Legacy browser fallbacks for older embedded Android browsers. */
-    @supports not (height: 100dvh) {
       #displayApp {
-        min-height: var(--ks-viewport-height, 100vh);
+        height: auto !important;
+        max-height: none !important;
+        min-height: var(--ks-vh, 100vh);
+        overflow: visible !important;
+      }
+      #displayApp > main,
+      #slideStage {
+        overflow: visible !important;
       }
     }
-
   </style>
 </head>
 
-<body class="bg-brand-bg text-white font-sans antialiased selection:bg-brand-crimson selection:text-white overflow-x-hidden">
+<body class="bg-brand-bg text-white font-sans antialiased selection:bg-brand-crimson selection:text-white">
 
   <!-- =====================================================================
-       MAIN 16:9 FULL-STAGE TV DISPLAY CONTAINER
+       MAIN FULL-STAGE RESPONSIVE DISPLAY CONTAINER
        ===================================================================== -->
-  <div id="displayApp" class="min-h-screen lg:h-screen flex flex-col justify-between bg-[radial-gradient(ellipse_at_top_right,_rgba(214,31,60,0.16),_transparent_46%),radial-gradient(ellipse_at_bottom_left,_rgba(16,185,129,0.10),_transparent_42%),#0B0D12]">
+  <div id="displayApp">
 
     <!-- ===================================================================
          PERSISTENT TOP HEADER BAR
          =================================================================== -->
-    <header class="shrink-0 border-b border-white/10 bg-[#11151E]/95 backdrop-blur-md px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xl shadow-black/50 z-20">
+    <header class="border-b border-white/10 shadow-xl shadow-black/50 z-20">
+      <div class="ks-header-inner flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 w-full">
 
-      <!-- Left: 3D KS MEATS Logo + Store Title & Subtitle -->
-      <div class="flex items-center gap-3 sm:gap-4">
-        <div id="headerLogoSlot" class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 ks-logo-3d"></div>
-        <div>
-          <h1 id="headerStoreName" class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-wider uppercase text-white leading-none">
-            KS MEATS
-          </h1>
-          <p id="headerTagline" class="text-xs sm:text-sm text-brand-gold font-semibold tracking-wide mt-0.5">
-             • Every Small Thing Matters •
-          </p>
-        </div>
-      </div>
-
-      <!-- Center: Prominent Emerald & Gold "100% HALAL  • حلال" Badge -->
-      <div class="halal-shimmer relative overflow-hidden flex items-center gap-2.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-gradient-to-r from-emerald-950/95 via-emerald-900/85 to-emerald-950/95 border border-emerald-400/50 shadow-lg shadow-emerald-950/60">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-800 border-2 border-brand-gold flex items-center justify-center shrink-0 shadow-inner">
-          <span class="text-base sm:text-lg font-bold text-white leading-none" dir="rtl" lang="ar">حلال</span>
-        </div>
-        <div class="leading-tight">
-          <div id="headerHalalBadge" class="text-xs sm:text-sm font-black uppercase tracking-wider text-brand-gold">
-            100% HALAL 
-          </div>
-          <div class="text-[10px] sm:text-[11px] font-semibold text-emerald-200 tracking-wide">
-            Fresh Cuts • Every Day
-          </div>
-        </div>
-      </div>
-
-      <!-- Right: Clickable Sync Status Pill, Live Clock, Play/Pause, Fullscreen, Admin Lock -->
-      <div class="flex items-center gap-2 sm:gap-2.5 ml-auto lg:ml-0">
-        <!-- Clickable Firebase Real-Time Sync Status Pill -->
-        <button id="btnSyncPill" type="button" title="Click to view Cloud Sync Diagnostics" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider shrink-0 transition active:scale-95 cursor-pointer">
-          <span id="syncStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="syncStatusText">SYNCING...</span>
-        </button>
-
-        <!-- Live Digital Clock & Date -->
-        <div class="text-right pr-2 sm:pr-3 border-r border-white/10">
-          <div id="liveClock" class="font-display text-xl sm:text-2xl lg:text-3xl font-bold text-white tracking-wider leading-none">
-            --:--:--
-          </div>
-          <div id="liveDate" class="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">
-            Loading...
+        <!-- Left: 3D KS MEATS Logo + Store Title & Subtitle -->
+        <div class="flex items-center gap-3 min-w-0 shrink-0">
+          <div id="headerLogoSlot" class="w-11 h-11 sm:w-12 sm:h-12 xl:w-14 xl:h-14 shrink-0 ks-logo-3d"></div>
+          <div class="min-w-0">
+            <h1 id="headerStoreName" class="ks-store-title font-display font-bold tracking-wider uppercase text-white truncate">
+              KS MEATS
+            </h1>
+            <p id="headerTagline" class="ks-store-tagline text-brand-gold font-semibold tracking-wide mt-0.5 truncate">
+              • Every Small Thing Matters •
+            </p>
           </div>
         </div>
 
-        <!-- Header Play/Pause Slideshow Button -->
-        <button id="btnHeaderPlayPause" type="button" title="Play / Pause Auto-Rotation (Space)" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 hover:text-white transition active:scale-95 text-sm font-bold leading-none">
-          <span id="headerPlayPauseIcon">⏸</span>
-        </button>
+        <!-- Center: Prominent Emerald & Gold "100% HALAL • حلال" Badge -->
+        <div class="ks-halal-pill halal-shimmer relative overflow-hidden flex items-center gap-2.5 px-3 sm:px-4 py-1.5 rounded-2xl bg-gradient-to-r from-emerald-950/95 via-emerald-900/85 to-emerald-950/95 border border-emerald-400/50 shadow-lg shadow-emerald-950/60 shrink-0">
+          <div class="ks-halal-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-800 border-2 border-brand-gold flex items-center justify-center shrink-0 shadow-inner">
+            <span class="text-sm sm:text-base font-bold text-white leading-none" dir="rtl" lang="ar">حلال</span>
+          </div>
+          <div class="leading-tight">
+            <div id="headerHalalBadge" class="text-xs sm:text-sm font-black uppercase tracking-wider text-brand-gold">
+              100% HALAL
+            </div>
+            <div class="text-[10px] sm:text-[11px] font-semibold text-emerald-200 tracking-wide">
+              Fresh Cuts • Every Day
+            </div>
+          </div>
+        </div>
 
-        <!-- Fullscreen Toggle (Shortcut: F) -->
-        <button id="btnFullscreen" type="button" title="Toggle Fullscreen (Shortcut: F)" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition active:scale-95">
-          <svg id="iconFsEnter" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-          </svg>
-          <svg id="iconFsExit" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4m0 5H4m5 0L3 3m12 6V4m0 5h5m-5 0l6-6M9 15v5m0-5H4m5 0l-6 6m12-6v5m0-5h5m-5 0l6 6" />
-          </svg>
-        </button>
+        <!-- Right: Sync Pill, Live Clock, Play/Pause, Fullscreen, Logout, Admin Lock -->
+        <div class="ks-header-controls flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
+          <!-- Clickable Firebase Real-Time Sync Status Pill -->
+          <button id="btnSyncPill" type="button" title="Click to view Cloud Sync Diagnostics" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider shrink-0 transition active:scale-95 cursor-pointer">
+            <span id="syncStatusDot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="syncStatusText">SYNCING...</span>
+          </button>
 
-        <!-- Current store account -->
-        <button id="btnStoreLogout" type="button" title="Switch store account" class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-bold text-slate-200">Logout</button>
+          <!-- Live Digital Clock & Date -->
+          <div class="text-right pr-2 sm:pr-2.5 border-r border-white/10 shrink-0">
+            <div id="liveClock" class="ks-clock-time font-display font-bold text-white tracking-wider">
+              --:--:--
+            </div>
+            <div id="liveDate" class="text-[10px] sm:text-xs text-slate-400 font-medium mt-0.5">
+              Loading...
+            </div>
+          </div>
 
-        <!-- Admin Lock Button (Shortcut: Alt + A) -->
-        <button id="btnAdminLock" type="button" title="Admin Panel (Shortcut: Alt + A)" class="p-2.5 rounded-xl bg-brand-crimson/25 hover:bg-brand-crimson/45 border border-brand-crimson/55 text-red-100 hover:text-white transition active:scale-95 flex items-center gap-1.5">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-          <span class="hidden xl:inline text-xs font-bold uppercase tracking-wider">Admin</span>
-        </button>
+          <!-- Header Play/Pause Slideshow Button -->
+          <button id="btnHeaderPlayPause" type="button" title="Play / Pause Auto-Rotation (Space)" class="p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 hover:text-white transition active:scale-95 text-sm font-bold leading-none shrink-0">
+            <span id="headerPlayPauseIcon">⏸</span>
+          </button>
+
+          <!-- Fullscreen Toggle (Shortcut: F) -->
+          <button id="btnFullscreen" type="button" title="Toggle Fullscreen (Shortcut: F)" class="p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition active:scale-95 shrink-0">
+            <svg id="iconFsEnter" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            <svg id="iconFsExit" class="w-4 h-4 sm:w-5 sm:h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4m0 5H4m5 0L3 3m12 6V4m0 5h5m-5 0l6-6M9 15v5m0-5H4m5 0l-6 6m12-6v5m0-5h5m-5 0l6 6" />
+            </svg>
+          </button>
+
+          <!-- Current store account logout (email hidden on smaller widths to prevent header wrap) -->
+          <button id="btnStoreLogout" type="button" title="Switch store account" class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-bold text-slate-200 transition active:scale-95 shrink-0">
+            Logout
+          </button>
+
+          <!-- Admin Lock Button (Shortcut: Alt + A) -->
+          <button id="btnAdminLock" type="button" title="Admin Panel (Shortcut: Alt + A)" class="p-2 sm:p-2.5 rounded-xl bg-brand-crimson/25 hover:bg-brand-crimson/45 border border-brand-crimson/55 text-red-100 hover:text-white transition active:scale-95 flex items-center gap-1.5 shrink-0">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span class="hidden xl:inline text-xs font-bold uppercase tracking-wider">Admin</span>
+          </button>
+        </div>
+
       </div>
     </header>
 
     <!-- ===================================================================
          FULL-STAGE AUTO-ROTATING 5-SLIDE CAROUSEL
          =================================================================== -->
-    <main class="flex-1 min-h-0 flex flex-col px-4 sm:px-6 pt-3 pb-2 overflow-hidden">
-
+    <main>
       <!-- Active Slide Stage -->
-      <div id="slideStage" class="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden flex flex-col">
+      <div id="slideStage">
         <!-- Rendered dynamically -->
       </div>
 
       <!-- Slide Navigation Pills & Animated Progress Bar -->
-      <div class="shrink-0 mt-2.5 pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+      <div class="ks-nav-bar shrink-0 border-t border-white/10 flex flex-wrap items-center justify-between gap-2.5">
         <div id="slideNavPills" class="flex flex-wrap items-center gap-1.5 sm:gap-2"></div>
 
-        <div class="flex items-center gap-2.5 ml-auto">
+        <div class="flex items-center gap-2.5 ml-auto shrink-0">
           <div class="hidden sm:flex items-center gap-2">
             <span id="slideCountdownLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Auto</span>
-            <div class="w-28 md:w-44 h-1.5 bg-white/10 rounded-full overflow-hidden">
+            <div class="w-24 md:w-40 h-1.5 bg-white/10 rounded-full overflow-hidden">
               <div id="slideProgressBar" class="h-full bg-gradient-to-r from-brand-crimson via-brand-gold to-brand-emerald rounded-full transition-all duration-100 ease-linear" style="width: 0%"></div>
             </div>
           </div>
 
           <div class="flex items-center gap-1">
-            <button id="btnPrevSlide" type="button" title="Previous Slide (Left Arrow)" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition active:scale-95">
+            <button id="btnPrevSlide" type="button" title="Previous Slide (Left Arrow)" class="p-1.5 sm:p-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition active:scale-95">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             </button>
             <button id="btnPlayPause" type="button" title="Play / Pause Auto-Rotation (Space)" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white transition active:scale-95 flex items-center gap-1">
               <span id="playPauseIcon">⏸</span>
               <span id="playPauseText" class="hidden sm:inline">Pause</span>
             </button>
-            <button id="btnNextSlide" type="button" title="Next Slide (Right Arrow)" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition active:scale-95">
+            <button id="btnNextSlide" type="button" title="Next Slide (Right Arrow)" class="p-1.5 sm:p-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition active:scale-95">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
           </div>
@@ -417,12 +669,12 @@
     <!-- ===================================================================
          PERSISTENT BOTTOM SCROLLING ANNOUNCEMENT TICKER
          =================================================================== -->
-    <footer class="shrink-0 bg-gradient-to-r from-brand-crimsonDark via-brand-crimson to-brand-crimsonDark border-t border-red-400/30 py-2 overflow-hidden flex items-center shadow-inner">
-      <div class="shrink-0 px-3 sm:px-4 py-0.5 ml-3 mr-3 rounded-lg bg-black/45 border border-brand-gold/50 text-brand-gold font-display text-xs sm:text-sm font-bold uppercase tracking-widest">
+    <footer class="bg-gradient-to-r from-brand-crimsonDark via-brand-crimson to-brand-crimsonDark border-t border-red-400/30 overflow-hidden flex items-center shadow-inner">
+      <div class="shrink-0 px-2.5 sm:px-4 py-0.5 ml-2.5 sm:ml-3 mr-2.5 sm:mr-3 rounded-lg bg-black/45 border border-brand-gold/50 text-brand-gold font-display text-xs sm:text-sm font-bold uppercase tracking-widest">
         KS MEATS LIVE
       </div>
-      <div class="marquee-container flex-1 overflow-hidden relative">
-        <div id="tickerTrack" class="marquee-track text-sm sm:text-base font-semibold tracking-wide text-white"></div>
+      <div class="marquee-container flex-1 relative">
+        <div id="tickerTrack" class="marquee-track text-xs sm:text-sm md:text-base font-semibold tracking-wide text-white"></div>
       </div>
     </footer>
   </div>
@@ -431,18 +683,18 @@
   <!-- =====================================================================
        MODAL 0: CLICKABLE SYNC DIAGNOSTICS POPUP
        ===================================================================== -->
-  <div id="syncDiagModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="w-full max-w-lg bg-brand-panel border border-white/15 rounded-3xl shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-white/10 bg-[#181C26] flex items-center justify-between">
-        <div>
-          <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white">Firebase Cloud Sync Status</h3>
+  <div id="syncDiagModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="w-full max-w-lg my-auto bg-brand-panel border border-white/15 rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 bg-[#181C26] flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white truncate">Firebase Cloud Sync Status</h3>
           <p class="text-xs text-slate-400">Real-time multi-device price synchronization</p>
         </div>
-        <button id="btnCloseSyncDiag" type="button" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition">✕</button>
+        <button id="btnCloseSyncDiag" type="button" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition shrink-0">✕</button>
       </div>
 
-      <div class="p-6 space-y-4 text-sm">
-        <div class="grid grid-cols-2 gap-3">
+      <div class="p-5 sm:p-6 space-y-4 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="p-3 rounded-xl bg-black/35 border border-white/10">
             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Status</div>
             <div id="diagStatusText" class="text-sm font-extrabold text-amber-300 mt-1">SYNCING...</div>
@@ -453,11 +705,11 @@
           </div>
           <div class="p-3 rounded-xl bg-black/35 border border-white/10">
             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Project ID</div>
-            <div class="text-xs font-mono font-bold text-white mt-1">ksmm-display</div>
+            <div class="text-xs font-mono font-bold text-white mt-1 break-all">ksmm-display</div>
           </div>
           <div class="p-3 rounded-xl bg-black/35 border border-white/10">
             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Document Path</div>
-            <div class="text-xs font-mono font-bold text-white mt-1">stores/{your-user-id}/data/display</div>
+            <div class="text-xs font-mono font-bold text-white mt-1 break-all">stores/{your-user-id}/data/display</div>
           </div>
         </div>
 
@@ -467,7 +719,7 @@
           <div id="diagFixSteps" class="text-slate-200 leading-relaxed pt-1 border-t border-red-500/30"></div>
         </div>
 
-        <div class="flex flex-wrap gap-2.5 pt-1">
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
           <button id="btnDiagTestPush" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition active:scale-95">
             ☁ Test / Push Sync Now
           </button>
@@ -481,44 +733,44 @@
 
 
   <!-- =====================================================================
-       MODAL 1: PIN ENTRY MODAL (Default PIN: 1191)
+       MODAL 1: PIN ENTRY MODAL
        ===================================================================== -->
-  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="w-full max-w-sm bg-brand-panel border border-white/15 rounded-3xl shadow-2xl overflow-hidden">
-      <div class="p-6 text-center border-b border-white/10 bg-gradient-to-b from-brand-crimson/20 to-transparent">
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="w-full max-w-sm my-auto bg-brand-panel border border-white/15 rounded-3xl shadow-2xl overflow-hidden">
+      <div class="p-5 sm:p-6 text-center border-b border-white/10 bg-gradient-to-b from-brand-crimson/20 to-transparent">
         <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-crimson/20 border border-brand-crimson/40 flex items-center justify-center text-red-400 mb-3">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
         </div>
         <h3 class="font-display text-2xl font-bold uppercase tracking-wide text-white">Admin Access</h3>
-        <p class="text-xs text-slate-400 mt-1">Enter 4-digit PIN (Default: 0000)</p>
+        <p class="text-xs text-slate-400 mt-1">Enter 4-digit PIN (Default: 1191)</p>
 
-        <div id="pinDots" class="flex items-center justify-center gap-3 mt-5">
+        <div id="pinDots" class="flex items-center justify-center gap-3 mt-4">
           <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-500 transition-all"></span>
           <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-500 transition-all"></span>
           <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-500 transition-all"></span>
           <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-500 transition-all"></span>
         </div>
-        <p id="pinErrorMsg" class="text-xs text-red-400 font-semibold mt-3 h-4"></p>
+        <p id="pinErrorMsg" class="text-xs text-red-400 font-semibold mt-2.5 h-4"></p>
       </div>
 
-      <div class="p-5 grid grid-cols-3 gap-2.5">
-        <button type="button" data-pin-key="1" class="pin-key py-3.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">1</button>
-        <button type="button" data-pin-key="2" class="pin-key py-3.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">2</button>
-        <button type="button" data-pin-key="3" class="pin-key py-3.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">3</button>
-        <button type="button" data-pin-key="4" class="pin-key py-3.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">4</button>
-        <button type="button" data-pin-key="5" class="pin-key py-3.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">5</button>
-        <button type="button" data-pin-key="6" class="pin-key py-3.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">6</button>
-        <button type="button" data-pin-key="7" class="pin-key py-3.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">7</button>
-        <button type="button" data-pin-key="8" class="pin-key py-3.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">8</button>
-        <button type="button" data-pin-key="9" class="pin-key py-3.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">9</button>
-        <button type="button" id="btnPinClear" class="py-3.5 rounded-xl bg-red-500/15 hover:bg-red-500/30 active:scale-95 text-sm font-bold text-red-300 border border-red-500/20 transition">Clear</button>
-        <button type="button" data-pin-key="0" class="pin-key py-3.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">0</button>
-        <button type="button" id="btnPinBack" class="py-3.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-sm font-bold text-slate-300 border border-white/10 transition">⌫</button>
+      <div class="p-4 sm:p-5 grid grid-cols-3 gap-2.5">
+        <button type="button" data-pin-key="1" class="pin-key py-3 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">1</button>
+        <button type="button" data-pin-key="2" class="pin-key py-3 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">2</button>
+        <button type="button" data-pin-key="3" class="pin-key py-3 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">3</button>
+        <button type="button" data-pin-key="4" class="pin-key py-3 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">4</button>
+        <button type="button" data-pin-key="5" class="pin-key py-3 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">5</button>
+        <button type="button" data-pin-key="6" class="pin-key py-3 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">6</button>
+        <button type="button" data-pin-key="7" class="pin-key py-3 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">7</button>
+        <button type="button" data-pin-key="8" class="pin-key py-3 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">8</button>
+        <button type="button" data-pin-key="9" class="pin-key py-3 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">9</button>
+        <button type="button" id="btnPinClear" class="py-3 rounded-xl bg-red-500/15 hover:bg-red-500/30 active:scale-95 text-sm font-bold text-red-300 border border-red-500/20 transition">Clear</button>
+        <button type="button" data-pin-key="0" class="pin-key py-3 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-xl font-bold text-white border border-white/10 transition">0</button>
+        <button type="button" id="btnPinBack" class="py-3 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-sm font-bold text-slate-300 border border-white/10 transition">⌫</button>
       </div>
 
-      <div class="px-5 pb-5">
+      <div class="px-4 sm:px-5 pb-4 sm:pb-5">
         <button type="button" id="btnClosePin" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-sm font-semibold transition">
           Cancel
         </button>
@@ -531,42 +783,42 @@
        MODAL 2: 4-TAB ADMIN DASHBOARD MODAL
        ===================================================================== -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-4">
-    <div class="w-full max-w-6xl h-[94vh] bg-brand-panel border border-white/15 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+    <div class="w-full max-w-6xl bg-brand-panel border border-white/15 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
 
       <!-- Admin Header -->
-      <div class="shrink-0 px-5 py-4 border-b border-white/10 bg-[#181C26] flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div id="adminHeaderLogo" class="w-10 h-10 shrink-0"></div>
-          <div>
-            <h2 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-white leading-none">KS MEATS Admin Panel</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Saves locally immediately &amp; syncs live via Firebase Cloud Firestore</p>
+      <div class="shrink-0 px-4 sm:px-5 py-3.5 border-b border-white/10 bg-[#181C26] flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="adminHeaderLogo" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0"></div>
+          <div class="min-w-0">
+            <h2 class="font-display text-lg sm:text-2xl font-bold uppercase tracking-wide text-white leading-none truncate">KS MEATS Admin Panel</h2>
+            <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">Saves locally immediately & syncs live via Firebase Cloud Firestore</p>
           </div>
         </div>
 
-        <button type="button" id="btnSaveAndClose" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg shadow-emerald-900/30 transition active:scale-95 flex items-center gap-2">
+        <button type="button" id="btnSaveAndClose" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-900/30 transition active:scale-95 flex items-center gap-2 shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-          Save &amp; Sync Display
+          Save & Sync Display
         </button>
       </div>
 
       <!-- 4 Admin Tabs -->
-      <div class="shrink-0 px-4 pt-3 border-b border-white/10 bg-[#11141C] flex items-center gap-2 overflow-x-auto">
-        <button type="button" data-admin-tab="prices" class="admin-tab-btn px-4 py-2.5 rounded-t-xl text-sm font-bold border-b-2 transition whitespace-nowrap">
-          1. Prices &amp; Stock
+      <div class="shrink-0 px-3 sm:px-4 pt-2.5 border-b border-white/10 bg-[#11141C] flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
+        <button type="button" data-admin-tab="prices" class="admin-tab-btn px-3 sm:px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">
+          1. Prices & Stock
         </button>
-        <button type="button" data-admin-tab="specials" class="admin-tab-btn px-4 py-2.5 rounded-t-xl text-sm font-bold border-b-2 transition whitespace-nowrap">
-          2. Specials &amp; Ticker
+        <button type="button" data-admin-tab="specials" class="admin-tab-btn px-3 sm:px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">
+          2. Specials & Ticker
         </button>
-        <button type="button" data-admin-tab="halal" class="admin-tab-btn px-4 py-2.5 rounded-t-xl text-sm font-bold border-b-2 transition whitespace-nowrap">
-          3. Halal &amp; Store Info
+        <button type="button" data-admin-tab="halal" class="admin-tab-btn px-3 sm:px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">
+          3. Halal & Store Info
         </button>
-        <button type="button" data-admin-tab="sync" class="admin-tab-btn px-4 py-2.5 rounded-t-xl text-sm font-bold border-b-2 transition whitespace-nowrap">
-          4. Branding, PIN &amp; Cloud Sync
+        <button type="button" data-admin-tab="sync" class="admin-tab-btn px-3 sm:px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">
+          4. Branding, PIN & Cloud Sync
         </button>
       </div>
 
       <!-- Admin Tab Content -->
-      <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+      <div class="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-5">
 
         <!-- ===============================================================
              TAB 1: PRICES & STOCK
@@ -575,7 +827,7 @@
           <div class="p-4 rounded-2xl bg-brand-card border border-white/10 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
               <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">+ Add New Menu Item</h3>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-semibold text-slate-400">Currency:</span>
                 <input id="inputCurrency" type="text" maxlength="4" class="w-16 px-2 py-1 rounded-lg bg-black/40 border border-white/15 text-sm font-bold text-center text-brand-gold focus:outline-none focus:border-brand-gold" />
                 <button type="button" data-curr="₹" class="curr-preset px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-xs font-bold">₹</button>
@@ -585,15 +837,15 @@
             </div>
 
             <form id="addItemForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
-              <input id="newItemName" type="text" required placeholder="Item Name (e.g., Skinless Chicken)" class="lg:col-span-2 px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
-              <input id="newItemCut" type="text" placeholder="Cut / Telugu-Hindi Subtitle" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
-              <select id="newItemCategory" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold">
-                <option value="chicken">Chicken &amp; Poultry</option>
-                <option value="mutton">Mutton &amp; Goat</option>
+              <input id="newItemName" type="text" required placeholder="Item Name (e.g., Skinless Chicken)" class="lg:col-span-2 px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
+              <input id="newItemCut" type="text" placeholder="Cut / Telugu-Hindi Subtitle" class="px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
+              <select id="newItemCategory" class="px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold">
+                <option value="chicken">Chicken & Poultry</option>
+                <option value="mutton">Mutton & Goat</option>
               </select>
               <div class="flex gap-1.5">
-                <input id="newItemPrice" type="number" min="0" step="1" required placeholder="Price" class="w-1/2 px-2.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
-                <select id="newItemUnit" class="w-1/2 px-2 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold">
+                <input id="newItemPrice" type="number" min="0" step="1" required placeholder="Price" class="w-1/2 px-2.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
+                <select id="newItemUnit" class="w-1/2 px-2 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold">
                   <option value="/ kg">/ kg</option>
                   <option value="/ 500g">/ 500g</option>
                   <option value="/ tray">/ tray</option>
@@ -602,18 +854,18 @@
                   <option value="/ pc">/ pc</option>
                 </select>
               </div>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-brand-crimson hover:bg-red-500 text-white text-sm font-bold transition active:scale-95">
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-crimson hover:bg-red-500 text-white text-sm font-bold transition active:scale-95">
                 + Add Item
               </button>
             </form>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Manage Menu Items &amp; Live Prices</h3>
-            <div class="flex gap-1.5">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Manage Menu Items & Live Prices</h3>
+            <div class="flex flex-wrap gap-1.5">
               <button type="button" data-cat-filter="all" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-crimson text-white">All</button>
-              <button type="button" data-cat-filter="chicken" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10">Chicken &amp; Poultry</button>
-              <button type="button" data-cat-filter="mutton" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10">Mutton &amp; Goat</button>
+              <button type="button" data-cat-filter="chicken" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10">Chicken & Poultry</button>
+              <button type="button" data-cat-filter="mutton" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10">Mutton & Goat</button>
             </div>
           </div>
 
@@ -628,13 +880,13 @@
           <div class="p-4 rounded-2xl bg-brand-card border border-white/10 space-y-3">
             <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">+ Add Opening Special / Combo Offer</h3>
             <form id="addSpecialForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-              <input id="newSpecialTitle" type="text" required placeholder="Offer Title (e.g., Sunday Family Combo)" class="lg:col-span-2 px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
-              <input id="newSpecialDesc" type="text" required placeholder="Details (e.g., 1kg Chicken + 500g Mutton)" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
+              <input id="newSpecialTitle" type="text" required placeholder="Offer Title (e.g., Sunday Family Combo)" class="lg:col-span-2 px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
+              <input id="newSpecialDesc" type="text" required placeholder="Details (e.g., 1kg Chicken + 500g Mutton)" class="px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
               <div class="flex gap-1.5">
-                <input id="newSpecialOldPrice" type="number" min="0" required placeholder="Regular" class="w-1/2 px-2.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
-                <input id="newSpecialNewPrice" type="number" min="0" required placeholder="Offer" class="w-1/2 px-2.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
+                <input id="newSpecialOldPrice" type="number" min="0" required placeholder="Regular" class="w-1/2 px-2.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
+                <input id="newSpecialNewPrice" type="number" min="0" required placeholder="Offer" class="w-1/2 px-2.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
               </div>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-brand-crimson hover:bg-red-500 text-white text-sm font-bold transition">
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-crimson hover:bg-red-500 text-white text-sm font-bold transition">
                 + Add Deal
               </button>
             </form>
@@ -644,8 +896,8 @@
 
           <!-- Auto-Slide Timing & Ticker -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-5 rounded-2xl bg-brand-card border border-white/10 space-y-4">
-              <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">Auto-Slide Timing &amp; Slides</h3>
+            <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-white/10 space-y-4">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">Auto-Slide Timing & Slides</h3>
               <div>
                 <label class="block text-xs font-semibold text-slate-400 mb-1.5">Seconds per Slide (4 – 30 sec)</label>
                 <div class="flex items-center gap-3">
@@ -654,7 +906,7 @@
                 </div>
               </div>
               <label class="flex items-center gap-3 p-3 rounded-xl bg-black/30 border border-white/10 cursor-pointer">
-                <input id="inputAutoPlay" type="checkbox" class="w-5 h-5 accent-emerald-500 rounded" />
+                <input id="inputAutoPlay" type="checkbox" class="w-5 h-5 accent-emerald-500 rounded shrink-0" />
                 <div>
                   <div class="text-sm font-bold text-white">Enable Automatic Slide Rotation</div>
                   <div class="text-xs text-slate-400">Continuously cycle through enabled slides</div>
@@ -663,12 +915,12 @@
               <div id="slideToggleList" class="space-y-2 pt-1"></div>
             </div>
 
-            <div class="p-5 rounded-2xl bg-brand-card border border-white/10 space-y-2.5 flex flex-col">
+            <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-white/10 space-y-2.5 flex flex-col">
               <label for="inputTickerText" class="block text-sm font-bold uppercase tracking-wider text-brand-gold">
                 Bottom Scrolling Ticker Text
               </label>
               <textarea id="inputTickerText" rows="7" class="flex-1 w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold"></textarea>
-              <p class="text-xs text-slate-400">Separate announcements with " • " for a clean TV ticker.</p>
+              <p class="text-xs text-slate-400">Separate announcements with " • " for a clean display ticker.</p>
             </div>
           </div>
         </div>
@@ -678,7 +930,7 @@
              =============================================================== -->
         <div id="tab-halal" class="admin-tab-panel hidden space-y-5">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-5 rounded-2xl bg-brand-card border border-emerald-500/30 space-y-3.5">
+            <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-emerald-500/30 space-y-3.5">
               <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400">Halal Certification Details</h3>
               <div>
                 <label class="block text-xs font-semibold text-slate-400 mb-1">Header Halal Badge Text</label>
@@ -694,7 +946,7 @@
               </div>
             </div>
 
-            <div class="p-5 rounded-2xl bg-brand-card border border-white/10 space-y-3.5">
+            <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-white/10 space-y-3.5">
               <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">Store Identity</h3>
               <div>
                 <label class="block text-xs font-semibold text-slate-400 mb-1">Store Name</label>
@@ -712,8 +964,8 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-5 rounded-2xl bg-brand-card border border-white/10 space-y-3">
-              <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">Contact &amp; Location</h3>
+            <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-white/10 space-y-3">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">Contact & Location</h3>
               <div>
                 <label class="block text-xs font-semibold text-slate-400 mb-1">Phone / WhatsApp Number</label>
                 <input id="inputPhone" type="text" class="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
@@ -724,7 +976,7 @@
               </div>
             </div>
 
-            <div class="p-5 rounded-2xl bg-brand-card border border-white/10 space-y-3 flex flex-col">
+            <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-white/10 space-y-3 flex flex-col">
               <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">About Us Text</h3>
               <textarea id="inputAboutUs" rows="5" class="flex-1 w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold"></textarea>
             </div>
@@ -737,11 +989,11 @@
         <div id="tab-sync" class="admin-tab-panel hidden space-y-5">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- Custom Logo Upload -->
-            <div class="p-5 rounded-2xl bg-brand-card border border-white/10 space-y-3.5">
+            <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-white/10 space-y-3.5">
               <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">Store Logo Branding</h3>
-              <div class="flex items-center gap-4 p-3 rounded-xl bg-black/30 border border-white/10">
+              <div class="flex flex-wrap sm:flex-nowrap items-center gap-4 p-3 rounded-xl bg-black/30 border border-white/10">
                 <div id="adminLogoPreview" class="w-16 h-16 shrink-0"></div>
-                <div class="space-y-2">
+                <div class="space-y-2 min-w-0">
                   <div class="flex flex-wrap gap-2">
                     <label class="px-3 py-1.5 rounded-lg bg-brand-crimson hover:bg-red-500 text-white text-xs font-bold cursor-pointer transition">
                       ⬆ Upload Custom Logo
@@ -757,13 +1009,13 @@
             </div>
 
             <!-- Change 4-Digit Admin PIN -->
-            <div class="p-5 rounded-2xl bg-brand-card border border-white/10 space-y-3">
+            <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-white/10 space-y-3">
               <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">Change 4-Digit Admin PIN</h3>
               <div class="grid grid-cols-2 gap-2.5">
                 <input id="inputNewPin" type="password" inputmode="numeric" maxlength="4" placeholder="New PIN" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-center tracking-widest font-bold text-white focus:outline-none focus:border-brand-gold" />
                 <input id="inputConfirmPin" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm PIN" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-center tracking-widest font-bold text-white focus:outline-none focus:border-brand-gold" />
               </div>
-              <div class="flex items-center gap-3">
+              <div class="flex flex-wrap items-center gap-3">
                 <button type="button" id="btnUpdatePin" class="px-4 py-2 rounded-xl bg-brand-gold hover:bg-yellow-300 text-black text-sm font-bold transition">Update PIN</button>
                 <span id="pinUpdateStatus" class="text-xs font-semibold"></span>
               </div>
@@ -771,11 +1023,11 @@
           </div>
 
           <!-- Cloud Sync Diagnostics Card -->
-          <div class="p-5 rounded-2xl bg-brand-card border border-emerald-500/35 space-y-4">
+          <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-emerald-500/35 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400">Firebase Cloud Firestore Sync Diagnostics</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Real-time sync across your phone, PC, and store TV monitor</p>
+                <p class="text-xs text-slate-400 mt-0.5">Real-time sync across your phone, PC, and store display monitor</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button type="button" id="btnForcePushCloud" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition active:scale-95">
@@ -794,11 +1046,11 @@
               </div>
               <div class="p-3 rounded-xl bg-black/35 border border-white/10">
                 <div class="text-slate-400 font-semibold uppercase tracking-wider text-[10px]">Project ID</div>
-                <div class="text-sm font-mono font-bold text-white mt-1">ksmm-display</div>
+                <div class="text-sm font-mono font-bold text-white mt-1 break-all">ksmm-display</div>
               </div>
               <div class="p-3 rounded-xl bg-black/35 border border-white/10">
                 <div class="text-slate-400 font-semibold uppercase tracking-wider text-[10px]">Document Path</div>
-                <div class="text-sm font-mono font-bold text-white mt-1">stores/{your-user-id}/data/display</div>
+                <div class="text-sm font-mono font-bold text-white mt-1 break-all">stores/{your-user-id}/data/display</div>
               </div>
               <div class="p-3 rounded-xl bg-black/35 border border-white/10">
                 <div class="text-slate-400 font-semibold uppercase tracking-wider text-[10px]">Last Synced</div>
@@ -813,14 +1065,15 @@
             </div>
 
             <!-- Visible Firestore Rules Copy Box -->
-            <div class="p-4 rounded-xl bg-black/45 border border-white/10 space-y-2">
-              <div class="flex items-center justify-between gap-2">
+            <div class="p-3.5 sm:p-4 rounded-xl bg-black/45 border border-white/10 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-brand-gold">Required Firestore Security Rules (Firebase Console → Firestore → Rules)</span>
                 <button type="button" id="btnCopyRules" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition active:scale-95">
                   📋 Copy Rules
                 </button>
               </div>
-              <pre id="firestoreRulesCode" class="text-xs font-mono text-emerald-300 bg-black/60 p-3 rounded-lg overflow-x-auto leading-relaxed">rules_version = '2';
+              <div class="ks-table-scroll">
+                <pre id="firestoreRulesCode" class="text-xs font-mono text-emerald-300 bg-black/60 p-3 rounded-lg leading-relaxed">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /stores/{storeId}/data/{document} {
@@ -829,24 +1082,25 @@ service cloud.firestore {
     }
   }
 }</pre>
+              </div>
             </div>
           </div>
 
           <!-- Backup & Factory Reset -->
-          <div class="p-5 rounded-2xl bg-brand-card border border-white/10 space-y-3">
-            <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">Backup &amp; Factory Reset</h3>
+          <div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-white/10 space-y-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">Backup & Factory Reset</h3>
             <div class="flex flex-wrap gap-2">
               <button type="button" id="btnExportJson" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">⬇ Export JSON</button>
-              <label class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition cursor-pointer">
+              <label class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition cursor-pointer flex items-center">
                 ⬆ Import JSON
                 <input id="inputImportJson" type="file" accept=".json" class="hidden" />
               </label>
-              <button type="button" id="btnResetDefaults" class="px-3.5 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/40 border border-red-500/40 text-red-300 text-xs font-bold transition ml-auto">
+              <button type="button" id="btnResetDefaults" class="px-3.5 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/40 border border-red-500/40 text-red-300 text-xs font-bold transition sm:ml-auto">
                 Reset Defaults
               </button>
             </div>
             <div id="resetConfirmBox" class="hidden p-3 rounded-xl bg-red-950/70 border border-red-500/40 flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs text-red-200 font-medium">Restore all default KS MEATS data &amp; reset PIN to 1191?</span>
+              <span class="text-xs text-red-200 font-medium">Restore all default KS MEATS data & reset PIN to 1191?</span>
               <div class="flex gap-2">
                 <button type="button" id="btnCancelReset" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-white">Cancel</button>
                 <button type="button" id="btnConfirmReset" class="px-2.5 py-1 rounded-lg bg-red-600 text-xs font-bold text-white">Yes, Reset</button>
@@ -860,10 +1114,11 @@ service cloud.firestore {
   </div>
 
 
-
-  <!-- MULTI-STORE ACCOUNT LOGIN -->
+  <!-- =====================================================================
+       MULTI-STORE ACCOUNT LOGIN MODAL
+       ===================================================================== -->
   <div id="storeAuthModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#080A10] p-4">
-    <div class="w-full max-w-md rounded-3xl border border-white/10 bg-[#141821] p-6 sm:p-8 shadow-2xl">
+    <div class="w-full max-w-md my-auto rounded-3xl border border-white/10 bg-[#141821] p-6 sm:p-8 shadow-2xl">
       <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-600 text-2xl font-black">KS</div>
       <h2 class="text-center font-display text-3xl font-bold text-white">STORE LOGIN</h2>
       <p class="mt-2 text-center text-sm text-slate-400">Sign in to manage your store's private inventory.</p>
@@ -891,10 +1146,11 @@ service cloud.firestore {
     </div>
   </div>
 
+
   <!-- =====================================================================
        TOAST NOTIFICATION BANNER
        ===================================================================== -->
-  <div id="toast" class="fixed bottom-16 right-5 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+  <div id="toast" class="fixed bottom-16 right-4 sm:right-5 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-300 max-w-[calc(100vw-2rem)]">
     <div id="toastInner" class="px-4 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold shadow-xl border border-white/20">
       <span id="toastMessage">Saved!</span>
     </div>
@@ -902,42 +1158,42 @@ service cloud.firestore {
 
 
   <!-- =====================================================================
-       APPLICATION JAVASCRIPT (STANDARD SCRIPT + FIREBASE COMPAT V10.12.2)
+       APPLICATION JAVASCRIPT (COMPATIBLE WITH JIOSPHERE, DESKTOP, MOBILE)
        ===================================================================== -->
   <script>
     (function () {
       'use strict';
 
-      // Accurate visible viewport sizing for Smart TVs and embedded browsers.
-      (function setKSViewportHeight() {
-        var lastHeight = 0;
-        function updateKSViewportHeight() {
-          var height = 0;
-          if (window.visualViewport && window.visualViewport.height) {
-            height = Math.round(window.visualViewport.height);
-          }
-          if (!height) height = Math.round(window.innerHeight || document.documentElement.clientHeight || 0);
-          if (height > 0 && Math.abs(height - lastHeight) > 1) {
-            lastHeight = height;
-            document.documentElement.style.setProperty('--ks-viewport-height', height + 'px');
-          }
+      // ===================================================================
+      // 0. ACCURATE VIEWPORT & JIOSPHERE FULLSCREEN SIZING ENGINE
+      // ===================================================================
+      function updateViewportHeight() {
+        var innerH = window.innerHeight || 0;
+        var clientH = document.documentElement ? document.documentElement.clientHeight : 0;
+        var vvH = (window.visualViewport && window.visualViewport.height) ? Math.round(window.visualViewport.height) : 0;
+        var candidates = [innerH, clientH, vvH].filter(function (v) { return v > 0; });
+        var h = candidates.length ? Math.min.apply(null, candidates) : innerH;
+        if (h > 0) {
+          document.documentElement.style.setProperty('--ks-vh', h + 'px');
         }
-        updateKSViewportHeight();
-        window.addEventListener('resize', updateKSViewportHeight, false);
-        window.addEventListener('orientationchange', function () {
-          window.setTimeout(updateKSViewportHeight, 250);
-          window.setTimeout(updateKSViewportHeight, 800);
-        }, false);
-        if (window.visualViewport) {
-          window.visualViewport.addEventListener('resize', updateKSViewportHeight, false);
-        }
-        window.setTimeout(updateKSViewportHeight, 500);
-      })();
+      }
+
+      updateViewportHeight();
+      window.addEventListener('resize', updateViewportHeight, false);
+      window.addEventListener('orientationchange', function () {
+        setTimeout(updateViewportHeight, 150);
+        setTimeout(updateViewportHeight, 500);
+      }, false);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', updateViewportHeight, false);
+      }
+      setTimeout(updateViewportHeight, 300);
+      setTimeout(updateViewportHeight, 900);
 
       // ===================================================================
       // 1. EXACT FIREBASE CONFIG & CONSTANTS
       // ===================================================================
-      const firebaseConfig = {
+      var firebaseConfig = {
         apiKey: "AIzaSyAPi23QJ6dpRpuHbFpCGqrXPW_VK7ClCB8",
         authDomain: "ksmm-display.firebaseapp.com",
         projectId: "ksmm-display",
@@ -947,22 +1203,22 @@ service cloud.firestore {
         measurementId: "G-F5K8QBKSG0"
       };
 
-      const STORAGE_KEY = 'ks_meats_display_v3';
-      let activeStoreUid = null;
-      let auth = null;
-      let authMode = 'signin';
-      let authReady = false;
+      var STORAGE_KEY = 'ks_meats_display_v3';
+      var activeStoreUid = null;
+      var auth = null;
+      var authMode = 'signin';
+      var authReady = false;
       function accountStorageKey() { return STORAGE_KEY + '_' + (activeStoreUid || 'guest'); }
 
-      const SLIDE_META = [
+      var SLIDE_META = [
         { id: 'chicken',  label: '1. Chicken & Poultry' },
         { id: 'mutton',   label: '2. Mutton & Goat' },
         { id: 'specials', label: "3. Today's Specials" },
-        { id: 'halal',    label: '4. 100% Halal ' },
+        { id: 'halal',    label: '4. 100% Halal' },
         { id: 'about',    label: '5. About & Contact' }
       ];
 
-      const DEFAULT_STATE = {
+      var DEFAULT_STATE = {
         pin: '1191',
         autoPlay: true,
         slideIntervalSec: 8,
@@ -978,25 +1234,22 @@ service cloud.firestore {
           name: 'KS MEATS',
           tagline: 'KS MEAT MART • Fresh Everyday',
           currency: '₹',
-          halalBadgeText: '100% HALAL ',
+          halalBadgeText: '100% HALAL',
           halalCertNo: '',
           halalAuthority: 'Fresh Cuts • Every Day',
-          aboutUs: 'KS Meat Mart by AK Farms — your trusted wholesale & retail destination for 100%  Halal farm-fresh chicken, tender goat mutton, and farm eggs. Hygienically cut on stainless steel counters with accurate digital weighing. Bulk, wedding & party orders welcome!',
+          aboutUs: 'KS Meat Mart by AK Farms — your trusted wholesale & retail destination for 100% Halal farm-fresh chicken, tender goat mutton, and farm eggs. Hygienically cut on stainless steel counters with accurate digital weighing. Bulk, wedding & party orders welcome!',
           hours: '6:30 AM – 10:00 PM Daily',
           phone: '+91 928 111 3799',
           address: 'OU Colony, Shaikpet, Hyderabad, Telangana'
         },
-        ticker: '✅ 100%  Halal  Meat • 🍗 KS Meat Mart by AK Farms — Wholesale & Retail Chicken, Mutton & Eggs • 🔥 Check Out Today\'s Family Combo Offers • 📞 Call or WhatsApp +91 928 111 3799 for Bulk, Party & Home Delivery Orders!',
+        ticker: '✅ 100% Halal Meat • 🍗 KS Meat Mart by AK Farms — Wholesale & Retail Chicken, Mutton & Eggs • 🔥 Check Out Today\'s Family Combo Offers • 📞 Call or WhatsApp +91 928 111 3799 for Bulk, Party & Home Delivery Orders!',
         products: [
-          // Slide 1: Chicken & Poultry
           { id: 'c1', category: 'chicken', name: 'Skinless Chicken', cut: 'Fresh Curry Cut • స్కిన్ లెస్ చికెన్', price: 240, unit: '/ kg', soldOut: false },
           { id: 'c2', category: 'chicken', name: 'With-Skin Chicken', cut: 'Whole / Curry Cut • విత్ స్కిన్ చికెన్', price: 220, unit: '/ kg', soldOut: false },
           { id: 'c3', category: 'chicken', name: 'Chicken Boneless', cut: 'Tender Breast & Thigh Cubes', price: 340, unit: '/ kg', soldOut: false },
           { id: 'c4', category: 'chicken', name: 'Chicken Drumsticks / Lollipop', cut: 'Tangdi & Frenched Party Wings', price: 300, unit: '/ kg', soldOut: false },
           { id: 'c5', category: 'chicken', name: 'Country Chicken (Natu Kodi)', cut: 'Farm Raised • నాటు కోడి', price: 480, unit: '/ kg', soldOut: false },
           { id: 'c6', category: 'chicken', name: 'Farm Fresh Eggs', cut: '30 Eggs Pack • గుడ్లు', price: 185, unit: '/ tray', soldOut: false },
-
-          // Slide 2: Mutton & Goat
           { id: 'm1', category: 'mutton', name: 'Fresh Goat Curry Cut', cut: 'Tender Shoulder & Ribs • మటన్ కర్రీ కట్', price: 820, unit: '/ kg', soldOut: false },
           { id: 'm2', category: 'mutton', name: 'Boneless Mutton', cut: 'Lean Cubes for Roast & Kebab', price: 980, unit: '/ kg', soldOut: false },
           { id: 'm3', category: 'mutton', name: 'Mutton Keema', cut: 'Freshly Minced Lean Meat • కీమా', price: 920, unit: '/ kg', soldOut: false },
@@ -1014,40 +1267,34 @@ service cloud.firestore {
       // 2. BUILT-IN 3D KS MEATS SVG LOGO RENDERER
       // ===================================================================
       function getDefaultKSLogoSVG(uid) {
-        return `
-          <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KS MEATS Logo">
-            <defs>
-              <linearGradient id="ksBg_${uid}" x1="12%" y1="8%" x2="88%" y2="92%">
-                <stop offset="0%" stop-color="#EE2447"/>
-                <stop offset="55%" stop-color="#D61F3C"/>
-                <stop offset="100%" stop-color="#9A0B24"/>
-              </linearGradient>
-              <radialGradient id="ksDot_${uid}" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stop-color="#FEF08A"/>
-                <stop offset="55%" stop-color="#FACC15"/>
-                <stop offset="100%" stop-color="#CA8A04"/>
-              </radialGradient>
-              <filter id="ksTextShadow_${uid}" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="2.5" stdDeviation="1.8" flood-color="#4A0410" flood-opacity="0.6"/>
-              </filter>
-            </defs>
-            <!-- Outer 3D Crimson Squircle -->
-            <rect x="4" y="4" width="112" height="112" rx="30" fill="url(#ksBg_${uid})" stroke="#FF6B84" stroke-opacity="0.32" stroke-width="1.5"/>
-            <!-- Frosted Translucent Inner Rounded Border -->
-            <rect x="19" y="19" width="82" height="82" rx="20" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.45)" stroke-width="3.2"/>
-            <!-- Glowing Yellow 3D Dot in Top-Right Inside Inner Border -->
-            <circle cx="84" cy="36" r="7.5" fill="url(#ksDot_${uid})" filter="url(#ksTextShadow_${uid})"/>
-            <!-- Bold Stacked KS / MEATS Typography -->
-            <text x="60" y="66" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="37" letter-spacing="-1" filter="url(#ksTextShadow_${uid})">KS</text>
-            <text x="60" y="86" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="14.5" letter-spacing="1.4" filter="url(#ksTextShadow_${uid})">MEATS</text>
-          </svg>
-        `;
+        return '<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KS MEATS Logo">' +
+          '<defs>' +
+            '<linearGradient id="ksBg_' + uid + '" x1="12%" y1="8%" x2="88%" y2="92%">' +
+              '<stop offset="0%" stop-color="#EE2447"/>' +
+              '<stop offset="55%" stop-color="#D61F3C"/>' +
+              '<stop offset="100%" stop-color="#9A0B24"/>' +
+            '</linearGradient>' +
+            '<radialGradient id="ksDot_' + uid + '" cx="35%" cy="30%" r="70%">' +
+              '<stop offset="0%" stop-color="#FEF08A"/>' +
+              '<stop offset="55%" stop-color="#FACC15"/>' +
+              '<stop offset="100%" stop-color="#CA8A04"/>' +
+            '</radialGradient>' +
+            '<filter id="ksTextShadow_' + uid + '" x="-20%" y="-20%" width="140%" height="140%">' +
+              '<feDropShadow dx="0" dy="2.5" stdDeviation="1.8" flood-color="#4A0410" flood-opacity="0.6"/>' +
+            '</filter>' +
+          '</defs>' +
+          '<rect x="4" y="4" width="112" height="112" rx="30" fill="url(#ksBg_' + uid + ')" stroke="#FF6B84" stroke-opacity="0.32" stroke-width="1.5"/>' +
+          '<rect x="19" y="19" width="82" height="82" rx="20" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.45)" stroke-width="3.2"/>' +
+          '<circle cx="84" cy="36" r="7.5" fill="url(#ksDot_' + uid + ')" filter="url(#ksTextShadow_' + uid + ')"/>' +
+          '<text x="60" y="66" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="37" letter-spacing="-1" filter="url(#ksTextShadow_' + uid + ')">KS</text>' +
+          '<text x="60" y="86" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="14.5" letter-spacing="1.4" filter="url(#ksTextShadow_' + uid + ')">MEATS</text>' +
+        '</svg>';
       }
 
       function renderLogoInto(el, uid) {
         if (!el) return;
         if (state.customLogoDataUrl) {
-          el.innerHTML = `<img src="${state.customLogoDataUrl}" alt="KS MEATS Logo" class="w-full h-full object-cover rounded-2xl border border-white/20 shadow-lg" />`;
+          el.innerHTML = '<img src="' + state.customLogoDataUrl + '" alt="KS MEATS Logo" class="w-full h-full object-cover rounded-2xl border border-white/20 shadow-lg" />';
         } else {
           el.innerHTML = getDefaultKSLogoSVG(uid);
         }
@@ -1061,21 +1308,19 @@ service cloud.firestore {
       }
 
       function mergeWithDefaults(data) {
-        const base = cloneObj(DEFAULT_STATE);
+        var base = cloneObj(DEFAULT_STATE);
         if (!data || typeof data !== 'object') return base;
-        return {
-          ...base,
-          ...data,
-          store: { ...base.store, ...(data.store || {}) },
-          enabledSlides: { ...base.enabledSlides, ...(data.enabledSlides || {}) },
+        return Object.assign({}, base, data, {
+          store: Object.assign({}, base.store, data.store || {}),
+          enabledSlides: Object.assign({}, base.enabledSlides, data.enabledSlides || {}),
           products: Array.isArray(data.products) ? data.products : base.products,
           specials: Array.isArray(data.specials) ? data.specials : base.specials
-        };
+        });
       }
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(accountStorageKey());
+          var raw = localStorage.getItem(accountStorageKey());
           if (!raw) return cloneObj(DEFAULT_STATE);
           return mergeWithDefaults(JSON.parse(raw));
         } catch (err) {
@@ -1093,21 +1338,20 @@ service cloud.firestore {
         }
       }
 
-      let state = loadState();
-      let activeCategoryFilter = 'all';
+      var state = loadState();
+      var activeCategoryFilter = 'all';
 
       // ===================================================================
       // 4. MULTI-STORE FIREBASE AUTH + PRIVATE FIRESTORE DATA
-      // Each Firebase Auth UID owns stores/{uid}/data/display.
       // ===================================================================
-      let db = null;
-      let storeDocRef = null;
-      let unsubscribeStoreSnapshot = null;
-      let lastLocalWriteTs = 0;
-      let hasInitialSnapshot = false;
-      let lastSyncError = null;
-      let currentSyncMode = 'syncing';
-      let lastSyncedTimeStr = 'Waiting...';
+      var db = null;
+      var storeDocRef = null;
+      var unsubscribeStoreSnapshot = null;
+      var lastLocalWriteTs = 0;
+      var hasInitialSnapshot = false;
+      var lastSyncError = null;
+      var currentSyncMode = 'syncing';
+      var lastSyncedTimeStr = 'Waiting...';
 
       function getErrorFixHint(code) {
         if (code === 'permission-denied') return 'Publish the owner-only Firestore rules shown in Admin → Cloud Sync.';
@@ -1118,39 +1362,49 @@ service cloud.firestore {
 
       function setSyncStatus(mode, errObj) {
         currentSyncMode = mode;
-        const pill = document.getElementById('btnSyncPill');
-        const dot = document.getElementById('syncStatusDot');
-        const status = document.getElementById('syncStatusText');
-        const admStatus = document.getElementById('adminSyncStatus');
-        const admErrBox = document.getElementById('adminSyncErrorBox');
-        const admErrText = document.getElementById('adminSyncErrorText');
-        const diagStatus = document.getElementById('diagStatusText');
-        const diagErrBox = document.getElementById('diagErrorBox');
-        const diagErrTitle = document.getElementById('diagErrorTitle');
-        const diagErrDetail = document.getElementById('diagErrorDetail');
-        const diagFixSteps = document.getElementById('diagFixSteps');
+        var pill = document.getElementById('btnSyncPill');
+        var dot = document.getElementById('syncStatusDot');
+        var status = document.getElementById('syncStatusText');
+        var admStatus = document.getElementById('adminSyncStatus');
+        var admErrBox = document.getElementById('adminSyncErrorBox');
+        var admErrText = document.getElementById('adminSyncErrorText');
+        var diagStatus = document.getElementById('diagStatusText');
+        var diagErrBox = document.getElementById('diagErrorBox');
+        var diagErrTitle = document.getElementById('diagErrorTitle');
+        var diagErrDetail = document.getElementById('diagErrorDetail');
+        var diagFixSteps = document.getElementById('diagFixSteps');
 
-        let label = 'SYNCING...';
-        let pillCls = 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/40 text-amber-300';
-        let dotCls = 'bg-amber-400 animate-pulse';
-        let statusCls = 'text-amber-300';
+        var label = 'SYNCING...';
+        var pillCls = 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/40 text-amber-300';
+        var dotCls = 'bg-amber-400 animate-pulse';
+        var statusCls = 'text-amber-300';
 
         if (mode === 'live') {
-          lastSyncError = null; label = 'LIVE SYNC';
+          lastSyncError = null;
+          label = 'LIVE SYNC';
           pillCls = 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-400/40 text-emerald-300';
-          dotCls = 'bg-emerald-400 animate-pulse'; statusCls = 'text-emerald-400';
+          dotCls = 'bg-emerald-400 animate-pulse';
+          statusCls = 'text-emerald-400';
         } else if (mode === 'rules' || mode === 'nodb' || mode === 'local') {
           label = mode === 'rules' ? 'RULES BLOCKED' : mode === 'nodb' ? 'DB NOT CREATED' : 'LOCAL MODE';
           pillCls = 'bg-red-500/15 border-red-400/40 text-red-300';
-          dotCls = 'bg-red-400'; statusCls = 'text-red-400';
+          dotCls = 'bg-red-400';
+          statusCls = 'text-red-400';
         }
-        if (pill) pill.className = 'flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl border text-[11px] sm:text-xs font-extrabold uppercase tracking-wider shrink-0 transition active:scale-95 cursor-pointer ' + pillCls;
-        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full ' + dotCls;
+
+        if (pill) pill.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[10px] sm:text-xs font-extrabold uppercase tracking-wider shrink-0 transition active:scale-95 cursor-pointer ' + pillCls;
+        if (dot) dot.className = 'w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full ' + dotCls;
         if (status) status.textContent = label;
-        [admStatus, diagStatus].forEach(el => { if (el) { el.textContent = label; el.className = 'text-sm font-extrabold mt-1 ' + statusCls; } });
+        [admStatus, diagStatus].forEach(function (el) {
+          if (el) {
+            el.textContent = label;
+            el.className = 'text-sm font-extrabold mt-1 ' + statusCls;
+          }
+        });
+
         if (errObj) {
           lastSyncError = errObj;
-          const msg = '[' + (errObj.code || 'error') + '] ' + (errObj.message || String(errObj));
+          var msg = '[' + (errObj.code || 'error') + '] ' + (errObj.message || String(errObj));
           if (admErrBox && admErrText) { admErrText.textContent = msg; admErrBox.classList.remove('hidden'); }
           if (diagErrBox && diagErrTitle && diagErrDetail && diagFixSteps) {
             diagErrTitle.textContent = 'Firebase Error';
@@ -1165,17 +1419,17 @@ service cloud.firestore {
       }
 
       function classifyFirebaseError(err) {
-        const code = String(err && err.code || '').toLowerCase();
-        const msg = String(err && err.message || '').toLowerCase();
-        if (code.includes('permission-denied') || msg.includes('permission')) return 'rules';
-        if (code.includes('not-found') || msg.includes('database (default) does not exist')) return 'nodb';
+        var code = String(err && err.code || '').toLowerCase();
+        var msg = String(err && err.message || '').toLowerCase();
+        if (code.indexOf('permission-denied') !== -1 || msg.indexOf('permission') !== -1) return 'rules';
+        if (code.indexOf('not-found') !== -1 || msg.indexOf('database (default) does not exist') !== -1) return 'nodb';
         return 'local';
       }
 
       function markLastSynced(ts) {
-        lastSyncedTimeStr = new Date(ts || Date.now()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
-        const a = document.getElementById('adminLastSynced');
-        const b = document.getElementById('diagLastSynced');
+        lastSyncedTimeStr = new Date(ts || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        var a = document.getElementById('adminLastSynced');
+        var b = document.getElementById('diagLastSynced');
         if (a) a.textContent = lastSyncedTimeStr;
         if (b) b.textContent = lastSyncedTimeStr;
       }
@@ -1187,9 +1441,9 @@ service cloud.firestore {
         }
         try {
           setSyncStatus('syncing');
-          const now = Date.now();
+          var now = Date.now();
           lastLocalWriteTs = now;
-          const payload = cloneObj(state);
+          var payload = cloneObj(state);
           payload.updatedAt = now;
           payload.ownerUid = activeStoreUid;
           await storeDocRef.set(payload);
@@ -1209,7 +1463,7 @@ service cloud.firestore {
         if (!storeDocRef) { showToast('Log in first.', true); return; }
         try {
           setSyncStatus('syncing');
-          const snap = await storeDocRef.get();
+          var snap = await storeDocRef.get();
           if (snap.exists) {
             state = mergeWithDefaults(snap.data());
             saveLocalCache();
@@ -1233,21 +1487,21 @@ service cloud.firestore {
       }
 
       function showAuthModal(message) {
-        const modal = document.getElementById('storeAuthModal');
+        var modal = document.getElementById('storeAuthModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         document.getElementById('authError').textContent = message || '';
       }
 
       function hideAuthModal() {
-        const modal = document.getElementById('storeAuthModal');
+        var modal = document.getElementById('storeAuthModal');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
 
       function setAuthMode(mode) {
         authMode = mode;
-        const signup = mode === 'signup';
+        var signup = mode === 'signup';
         document.getElementById('authStoreNameWrap').classList.toggle('hidden', !signup);
         document.getElementById('authStoreName').required = signup;
         document.getElementById('authSubmit').textContent = signup ? 'Create Store Account' : 'Login to Store';
@@ -1262,12 +1516,10 @@ service cloud.firestore {
         hasInitialSnapshot = false;
         if (unsubscribeStoreSnapshot) { unsubscribeStoreSnapshot(); unsubscribeStoreSnapshot = null; }
 
-        // Keep each account's browser cache separate. Existing KS data is migrated
-        // only for the first account on this browser, never copied between accounts.
-        const accountKey = accountStorageKey();
-        const existingAccountCache = localStorage.getItem(accountKey);
+        var accountKey = accountStorageKey();
+        var existingAccountCache = localStorage.getItem(accountKey);
         if (!existingAccountCache && !localStorage.getItem('ks_meats_first_account_migrated')) {
-          const legacy = localStorage.getItem(STORAGE_KEY);
+          var legacy = localStorage.getItem(STORAGE_KEY);
           if (legacy) {
             localStorage.setItem(accountKey, legacy);
             localStorage.setItem('ks_meats_first_account_migrated', '1');
@@ -1277,16 +1529,21 @@ service cloud.firestore {
         storeDocRef = db.collection('stores').doc(user.uid).collection('data').doc('display');
 
         if (isNewAccount) {
-          const requestedName = document.getElementById('authStoreName').value.trim();
+          var requestedName = document.getElementById('authStoreName').value.trim();
           if (requestedName) state.store.name = requestedName;
           state.pin = '1191';
         }
 
-        document.getElementById('btnStoreLogout').textContent = 'Logout · ' + (user.email || 'Store');
+        var logoutBtn = document.getElementById('btnStoreLogout');
+        if (logoutBtn) {
+          logoutBtn.title = 'Switch store account (' + (user.email || 'Store') + ')';
+          logoutBtn.innerHTML = 'Logout<span class="hidden 2xl:inline"> · ' + esc(user.email || 'Store') + '</span>';
+        }
         hideAuthModal();
         renderAll();
+        updateViewportHeight();
 
-        unsubscribeStoreSnapshot = storeDocRef.onSnapshot(function(snap) {
+        unsubscribeStoreSnapshot = storeDocRef.onSnapshot(function (snap) {
           try {
             if (!snap.exists) {
               if (isNewAccount) state.store.name = state.store.name || 'My Store';
@@ -1294,12 +1551,12 @@ service cloud.firestore {
               hasInitialSnapshot = true;
               return;
             }
-            const remote = snap.data();
+            var remote = snap.data();
             if (remote.ownerUid && remote.ownerUid !== user.uid) {
               showAuthModal('This store data does not belong to this account.');
               return;
             }
-            const ownEcho = Boolean(remote.updatedAt && remote.updatedAt === lastLocalWriteTs);
+            var ownEcho = Boolean(remote.updatedAt && remote.updatedAt === lastLocalWriteTs);
             state = mergeWithDefaults(remote);
             saveLocalCache();
             renderAll();
@@ -1308,8 +1565,10 @@ service cloud.firestore {
             markLastSynced(remote.updatedAt || Date.now());
             if (hasInitialSnapshot && !ownEcho) showToast('This store inventory updated live.');
             hasInitialSnapshot = true;
-          } catch (err) { console.error('Store snapshot error:', err); }
-        }, function(err) {
+          } catch (err) {
+            console.error('Store snapshot error:', err);
+          }
+        }, function (err) {
           setSyncStatus(classifyFirebaseError(err), err);
         });
       }
@@ -1317,16 +1576,16 @@ service cloud.firestore {
       function initFirebaseSync() {
         try {
           if (!window.firebase || !firebase.auth || !firebase.firestore) {
-            setSyncStatus('local', {code:'sdk-unavailable',message:'Firebase SDK could not load.'});
+            setSyncStatus('local', { code: 'sdk-unavailable', message: 'Firebase SDK could not load.' });
             showAuthModal('Firebase could not load. Check your internet connection and refresh.');
             return;
           }
           if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
           db = firebase.firestore();
           auth = firebase.auth();
-          try { db.settings({experimentalForceLongPolling:true}); } catch (e) {}
-          auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
-          auth.onAuthStateChanged(async function(user) {
+          try { db.settings({ experimentalForceLongPolling: true }); } catch (e) {}
+          auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function () {});
+          auth.onAuthStateChanged(async function (user) {
             if (!user) {
               activeStoreUid = null;
               storeDocRef = null;
@@ -1345,22 +1604,22 @@ service cloud.firestore {
             }
           });
 
-          document.getElementById('authSignInTab').addEventListener('click', function(){setAuthMode('signin');});
-          document.getElementById('authSignUpTab').addEventListener('click', function(){setAuthMode('signup');});
-          document.getElementById('storeAuthForm').addEventListener('submit', async function(e) {
+          document.getElementById('authSignInTab').addEventListener('click', function () { setAuthMode('signin'); });
+          document.getElementById('authSignUpTab').addEventListener('click', function () { setAuthMode('signup'); });
+          document.getElementById('storeAuthForm').addEventListener('submit', async function (e) {
             e.preventDefault();
-            const email = document.getElementById('authEmail').value.trim();
-            const password = document.getElementById('authPassword').value;
-            const button = document.getElementById('authSubmit');
-            const error = document.getElementById('authError');
+            var email = document.getElementById('authEmail').value.trim();
+            var password = document.getElementById('authPassword').value;
+            var button = document.getElementById('authSubmit');
+            var error = document.getElementById('authError');
             error.textContent = '';
             button.disabled = true;
             button.textContent = 'Please wait...';
             try {
               if (authMode === 'signup') {
-                const name = document.getElementById('authStoreName').value.trim();
+                var name = document.getElementById('authStoreName').value.trim();
                 if (!name) throw new Error('Enter your store name.');
-                const credential = await auth.createUserWithEmailAndPassword(email, password);
+                var credential = await auth.createUserWithEmailAndPassword(email, password);
                 state = cloneObj(DEFAULT_STATE);
                 state.store.name = name;
                 await connectStoreAccount(credential.user, true);
@@ -1368,15 +1627,15 @@ service cloud.firestore {
               } else {
                 await auth.signInWithEmailAndPassword(email, password);
               }
-            } catch(err) {
-              const messages = {
-                'auth/email-already-in-use':'This email already has a store account. Please log in.',
-                'auth/invalid-email':'Enter a valid email address.',
-                'auth/weak-password':'Password must contain at least 6 characters.',
-                'auth/user-not-found':'No account found. Create a store account first.',
-                'auth/wrong-password':'Incorrect email or password.',
-                'auth/invalid-credential':'Incorrect email or password.',
-                'auth/too-many-requests':'Too many attempts. Please try again later.'
+            } catch (err) {
+              var messages = {
+                'auth/email-already-in-use': 'This email already has a store account. Please log in.',
+                'auth/invalid-email': 'Enter a valid email address.',
+                'auth/weak-password': 'Password must contain at least 6 characters.',
+                'auth/user-not-found': 'No account found. Create a store account first.',
+                'auth/wrong-password': 'Incorrect email or password.',
+                'auth/invalid-credential': 'Incorrect email or password.',
+                'auth/too-many-requests': 'Too many attempts. Please try again later.'
               };
               error.textContent = messages[err.code] || err.message || 'Login failed.';
             } finally {
@@ -1384,14 +1643,14 @@ service cloud.firestore {
               button.textContent = authMode === 'signup' ? 'Create Store Account' : 'Login to Store';
             }
           });
-          document.getElementById('btnStoreLogout').addEventListener('click', async function() {
+          document.getElementById('btnStoreLogout').addEventListener('click', async function () {
             if (auth && auth.currentUser && confirm('Log out of this store account?')) {
               if (unsubscribeStoreSnapshot) { unsubscribeStoreSnapshot(); unsubscribeStoreSnapshot = null; }
               await auth.signOut();
             }
           });
           setAuthMode('signin');
-        } catch(err) {
+        } catch (err) {
           console.error('Firebase initialization error:', err);
           setSyncStatus(classifyFirebaseError(err), err);
           showAuthModal(err.message || 'Firebase initialization failed.');
@@ -1403,17 +1662,17 @@ service cloud.firestore {
       // ===================================================================
       function esc(str) {
         return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
+          .replace(/&/g, '&')
+          .replace(/</g, '<')
+          .replace(/>/g, '>')
+          .replace(/"/g, '"')
+          .replace(/'/g, ''');
       }
 
-      let toastTimer = null;
+      var toastTimer = null;
       function showToast(msg, isError) {
-        const toast = document.getElementById('toast');
-        const inner = document.getElementById('toastInner');
+        var toast = document.getElementById('toast');
+        var inner = document.getElementById('toastInner');
         document.getElementById('toastMessage').textContent = msg;
         inner.className = 'px-4 py-3 rounded-xl text-white text-sm font-bold shadow-xl border border-white/20 ' + (isError ? 'bg-red-600' : 'bg-emerald-600');
         toast.classList.remove('opacity-0', 'translate-y-3');
@@ -1426,7 +1685,19 @@ service cloud.firestore {
       }
 
       function copyTextSafe(text) {
-        const ta = document.createElement('textarea');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('Firestore Rules copied!');
+          }).catch(function () {
+            fallbackCopyText(text);
+          });
+        } else {
+          fallbackCopyText(text);
+        }
+      }
+
+      function fallbackCopyText(text) {
+        var ta = document.createElement('textarea');
         ta.value = text;
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
@@ -1445,7 +1716,7 @@ service cloud.firestore {
       // 6. LIVE CLOCK
       // ===================================================================
       function updateClock() {
-        const now = new Date();
+        var now = new Date();
         document.getElementById('liveClock').textContent = now.toLocaleTimeString([], {
           hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
         });
@@ -1455,235 +1726,235 @@ service cloud.firestore {
       }
 
       // ===================================================================
-      // 7. FULL-STAGE 5-SLIDE RENDERERS
+      // 7. FULL-STAGE 5-SLIDE RENDERERS (ADAPTIVE TO EVERY DISPLAY SIZE)
       // ===================================================================
       function renderPriceGridSlide(categoryKey, title, subtitle, icon, accentGrad) {
-        const curr = esc(state.store.currency);
-        const items = state.products.filter(function (p) { return p.category === categoryKey; });
-        const availCount = items.filter(function (i) { return !i.soldOut; }).length;
+        var curr = esc(state.store.currency);
+        var items = state.products.filter(function (p) { return p.category === categoryKey; });
+        var availCount = items.filter(function (i) { return !i.soldOut; }).length;
+        var denseClass = items.length >= 7 ? 'ks-grid-dense' : '';
 
-        const cardsHtml = items.length
+        var cardsHtml = items.length
           ? items.map(function (item) {
-              const isSold = Boolean(item.soldOut);
-              return `
-                <div class="flex items-center justify-between gap-4 px-5 py-4 rounded-2xl border transition-all ${
-                  isSold
+              var isSold = Boolean(item.soldOut);
+              return (
+                '<div class="ks-price-card flex items-center justify-between gap-3 sm:gap-4 rounded-2xl border transition-all ' +
+                  (isSold
                     ? 'bg-black/35 border-white/5 opacity-55'
-                    : 'bg-brand-card/95 border-white/10 shadow-lg shadow-black/30'
-                }">
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-2.5 flex-wrap">
-                      <h3 class="text-lg sm:text-xl lg:text-2xl font-extrabold tracking-tight truncate ${
-                        isSold ? 'line-through text-slate-400' : 'text-white'
-                      }">${esc(item.name)}</h3>
-                      ${
-                        isSold
-                          ? '<span class="px-2.5 py-0.5 rounded-md bg-red-600 text-[11px] font-black uppercase tracking-wider text-white">Sold Out</span>'
-                          : '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-wider text-emerald-400">Fresh</span>'
-                      }
-                    </div>
-                    ${item.cut ? `<p class="text-xs sm:text-sm text-slate-400 mt-1 truncate">${esc(item.cut)}</p>` : ''}
-                  </div>
-                  <div class="text-right shrink-0 pl-2">
-                    <div class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-wide leading-none ${
-                      isSold ? 'text-slate-500' : 'text-brand-gold'
-                    }">${curr}${esc(item.price)}</div>
-                    <div class="text-xs sm:text-sm font-semibold text-slate-400 mt-1">${esc(item.unit)}</div>
-                  </div>
-                </div>
-              `;
+                    : 'bg-brand-card/95 border-white/10 shadow-lg shadow-black/30') +
+                '">' +
+                  '<div class="min-w-0 flex-1">' +
+                    '<div class="flex items-center gap-2 flex-wrap">' +
+                      '<h3 class="ks-item-name font-extrabold tracking-tight ' +
+                        (isSold ? 'line-through text-slate-400' : 'text-white') +
+                      '">' + esc(item.name) + '</h3>' +
+                      (isSold
+                        ? '<span class="px-2 py-0.5 rounded-md bg-red-600 text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-white shrink-0">Sold Out</span>'
+                        : '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-wider text-emerald-400 shrink-0">Fresh</span>') +
+                    '</div>' +
+                    (item.cut ? '<p class="ks-item-cut text-slate-400 mt-1 truncate">' + esc(item.cut) + '</p>' : '') +
+                  '</div>' +
+                  '<div class="text-right shrink-0 pl-2">' +
+                    '<div class="ks-item-price font-display font-bold tracking-wide ' +
+                      (isSold ? 'text-slate-500' : 'text-brand-gold') +
+                    '">' + curr + esc(item.price) + '</div>' +
+                    '<div class="text-xs sm:text-sm font-semibold text-slate-400 mt-1">' + esc(item.unit) + '</div>' +
+                  '</div>' +
+                '</div>'
+              );
             }).join('')
           : '<div class="col-span-full text-center py-12 text-slate-500 text-lg">No items added to this category yet.</div>';
 
-        return `
-          <div class="slide-stage-animate flex-1 flex flex-col min-h-0">
-            <div class="shrink-0 mb-3.5 px-5 py-3 rounded-2xl bg-gradient-to-r ${accentGrad} border border-white/10 flex flex-wrap items-center justify-between gap-2 shadow-lg">
-              <div class="flex items-center gap-3">
-                <span class="text-2xl sm:text-3xl" aria-hidden="true">${icon}</span>
-                <div>
-                  <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wider text-white leading-none">${title}</h2>
-                  <p class="text-xs sm:text-sm text-white/85 font-medium mt-0.5">${subtitle}</p>
-                </div>
-              </div>
-              <div class="px-3.5 py-1 rounded-full bg-black/35 border border-white/15 text-xs sm:text-sm font-bold text-white">
-                ${availCount} Fresh Cuts Available
-              </div>
-            </div>
-            <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-3.5 content-start overflow-y-auto pr-1">
-              ${cardsHtml}
-            </div>
-          </div>
-        `;
+        return (
+          '<div class="slide-stage-animate flex-1 flex flex-col min-h-0 w-full">' +
+            '<div class="ks-slide-banner shrink-0 mb-3 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r ' + accentGrad + ' border border-white/10 flex flex-wrap items-center justify-between gap-2 shadow-lg">' +
+              '<div class="flex items-center gap-2.5 sm:gap-3 min-w-0">' +
+                '<span class="text-2xl sm:text-3xl shrink-0" aria-hidden="true">' + icon + '</span>' +
+                '<div class="min-w-0">' +
+                  '<h2 class="ks-slide-heading font-display font-bold uppercase tracking-wider text-white truncate">' + title + '</h2>' +
+                  '<p class="ks-slide-sub text-white/85 font-medium mt-0.5 truncate">' + subtitle + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="px-3 py-1 rounded-full bg-black/35 border border-white/15 text-xs sm:text-sm font-bold text-white shrink-0">' +
+                availCount + ' Fresh Cuts Available' +
+              '</div>' +
+            '</div>' +
+            '<div class="ks-price-grid ' + denseClass + ' flex-1 min-h-0 overflow-y-auto pr-0.5">' +
+              cardsHtml +
+            '</div>' +
+          '</div>'
+        );
       }
 
       function renderSpecialsSlide() {
-        const curr = esc(state.store.currency);
-        const dealsHtml = state.specials.length
+        var curr = esc(state.store.currency);
+        var dealsHtml = state.specials.length
           ? state.specials.map(function (sp) {
-              const saved = Math.max(0, Number(sp.oldPrice) - Number(sp.newPrice));
-              return `
-                <div class="relative p-6 rounded-3xl bg-gradient-to-br from-brand-crimson/25 via-brand-card to-brand-card border-2 border-brand-crimson/55 shadow-2xl flex flex-col justify-between">
-                  <div>
-                    <div class="flex items-center justify-between gap-2 mb-3">
-                      <span class="px-3 py-1 rounded-full bg-brand-gold text-black text-xs font-black uppercase tracking-wider shadow">
-                        ${saved > 0 ? 'SAVE ' + curr + saved : 'HOT DEAL'}
-                      </span>
-                      <span class="text-xs font-bold uppercase tracking-widest text-red-300">Exclusive</span>
-                    </div>
-                    <h3 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white leading-tight">${esc(sp.title)}</h3>
-                    <p class="text-sm sm:text-base text-slate-300 mt-2.5 leading-relaxed">${esc(sp.desc)}</p>
-                  </div>
-                  <div class="mt-6 pt-4 border-t border-white/15 flex items-baseline justify-between">
-                    <div>
-                      <span class="text-xs uppercase tracking-wider text-slate-400 font-bold block">Offer Price</span>
-                      <span class="font-display text-4xl sm:text-5xl font-bold text-brand-gold">${curr}${esc(sp.newPrice)}</span>
-                    </div>
-                    <div class="text-right">
-                      <span class="text-xs uppercase tracking-wider text-slate-500 font-bold block">Regular</span>
-                      <span class="font-display text-xl sm:text-2xl text-slate-400 line-through">${curr}${esc(sp.oldPrice)}</span>
-                    </div>
-                  </div>
-                </div>
-              `;
+              var saved = Math.max(0, Number(sp.oldPrice) - Number(sp.newPrice));
+              return (
+                '<div class="relative p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-brand-crimson/25 via-brand-card to-brand-card border-2 border-brand-crimson/55 shadow-2xl flex flex-col justify-between">' +
+                  '<div>' +
+                    '<div class="flex items-center justify-between gap-2 mb-3">' +
+                      '<span class="px-3 py-1 rounded-full bg-brand-gold text-black text-xs font-black uppercase tracking-wider shadow">' +
+                        (saved > 0 ? 'SAVE ' + curr + saved : 'HOT DEAL') +
+                      '</span>' +
+                      '<span class="text-xs font-bold uppercase tracking-widest text-red-300">Exclusive</span>' +
+                    '</div>' +
+                    '<h3 class="ks-special-title font-display font-bold uppercase tracking-wide text-white">' + esc(sp.title) + '</h3>' +
+                    '<p class="text-sm sm:text-base text-slate-300 mt-2.5 leading-relaxed">' + esc(sp.desc) + '</p>' +
+                  '</div>' +
+                  '<div class="mt-5 pt-4 border-t border-white/15 flex items-baseline justify-between gap-2">' +
+                    '<div>' +
+                      '<span class="text-xs uppercase tracking-wider text-slate-400 font-bold block">Offer Price</span>' +
+                      '<span class="ks-special-price font-display font-bold text-brand-gold">' + curr + esc(sp.newPrice) + '</span>' +
+                    '</div>' +
+                    '<div class="text-right">' +
+                      '<span class="text-xs uppercase tracking-wider text-slate-500 font-bold block">Regular</span>' +
+                      '<span class="font-display text-xl sm:text-2xl text-slate-400 line-through">' + curr + esc(sp.oldPrice) + '</span>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>'
+              );
             }).join('')
           : '<div class="col-span-full text-center py-12 text-slate-400 text-lg">Ask at the counter for today\'s fresh combo offers!</div>';
 
-        return `
-          <div class="slide-stage-animate flex-1 flex flex-col min-h-0">
-            <div class="shrink-0 mb-4 px-5 py-3 rounded-2xl bg-gradient-to-r from-brand-crimson via-red-700 to-amber-700 border border-brand-gold/30 flex items-center justify-between shadow-lg">
-              <div class="flex items-center gap-3">
-                <span class="text-2xl sm:text-3xl">🔥</span>
-                <div>
-                  <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wider text-white leading-none">Opening Specials &amp; Combo Offers</h2>
-                  <p class="text-xs sm:text-sm text-amber-200 font-medium mt-0.5">Freshly packed value combos — cut to order</p>
-                </div>
-              </div>
-              <span class="hidden sm:inline-block px-3.5 py-1 rounded-full bg-brand-gold text-black text-xs font-black uppercase tracking-wider">Best Value</span>
-            </div>
-            <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch overflow-y-auto pr-1">
-              ${dealsHtml}
-            </div>
-          </div>
-        `;
+        return (
+          '<div class="slide-stage-animate flex-1 flex flex-col min-h-0 w-full">' +
+            '<div class="ks-slide-banner shrink-0 mb-3 sm:mb-4 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-brand-crimson via-red-700 to-amber-700 border border-brand-gold/30 flex flex-wrap items-center justify-between gap-2 shadow-lg">' +
+              '<div class="flex items-center gap-2.5 sm:gap-3 min-w-0">' +
+                '<span class="text-2xl sm:text-3xl shrink-0">🔥</span>' +
+                '<div class="min-w-0">' +
+                  '<h2 class="ks-slide-heading font-display font-bold uppercase tracking-wider text-white truncate">Opening Specials & Combo Offers</h2>' +
+                  '<p class="ks-slide-sub text-amber-200 font-medium mt-0.5 truncate">Freshly packed value combos — cut to order</p>' +
+                '</div>' +
+              '</div>' +
+              '<span class="hidden sm:inline-block px-3.5 py-1 rounded-full bg-brand-gold text-black text-xs font-black uppercase tracking-wider shrink-0">Best Value</span>' +
+            '</div>' +
+            '<div class="ks-specials-grid flex-1 min-h-0 overflow-y-auto pr-0.5">' +
+              dealsHtml +
+            '</div>' +
+          '</div>'
+        );
       }
 
       function renderHalalSlide() {
-        return `
-          <div class="slide-stage-animate flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center min-h-0 overflow-y-auto pr-1">
-            <div class="lg:col-span-5 flex flex-col items-center justify-center text-center p-6 rounded-3xl bg-gradient-to-b from-emerald-950/90 via-[#0F241D] to-brand-panel border-2 border-emerald-500/50 shadow-2xl h-full">
-              <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-700 to-emerald-950 border-4 border-brand-gold shadow-[0_0_50px_rgba(16,185,129,0.35)] flex flex-col items-center justify-center p-4">
-                <span class="text-5xl sm:text-6xl font-bold text-white leading-none" dir="rtl" lang="ar">حلال</span>
-                <span class="font-display text-lg sm:text-xl font-bold uppercase tracking-widest text-brand-gold mt-2">100% HALAL</span>
-                <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-200"></span>
-              </div>
-              <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wider text-white mt-5">${esc(state.store.halalBadgeText)}</h2>
-              <p class="text-sm text-emerald-300 font-semibold mt-1">${esc(state.store.halalAuthority)}</p>
-              <div class="mt-4 px-4 py-2 rounded-xl bg-black/40 border border-emerald-500/30 text-xs sm:text-sm font-mono font-bold text-brand-gold tracking-wider">
-                 ${esc(state.store.halalCertNo)}
-              </div>
-            </div>
+        var certBlock = state.store.halalCertNo
+          ? '<div class="mt-4 px-4 py-2 rounded-xl bg-black/40 border border-emerald-500/30 text-xs sm:text-sm font-mono font-bold text-brand-gold tracking-wider">' + esc(state.store.halalCertNo) + '</div>'
+          : '';
 
-            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 h-full">
-              <div class="p-5 rounded-2xl bg-brand-card border border-emerald-500/30 flex flex-col justify-center">
-                <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl mb-3">🕌</div>
-                <h3 class="font-display text-xl sm:text-2xl font-bold uppercase text-white">100%  Halal Means</h3>
-                <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">Strictly hand-slaughtered It involves a swift, single cut across the front of the neck to sever major blood vessels and airways.</p>
-              </div>
-              <div class="p-5 rounded-2xl bg-brand-card border border-brand-gold/30 flex flex-col justify-center">
-                <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-2xl mb-3">🌅</div>
-                <h3 class="font-display text-xl sm:text-2xl font-bold uppercase text-white">Farm-Fresh Daily Stock</h3>
-                <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">Never frozen. Fresh poultry &amp; tender goat stock arrives every morning directly from AK Farms.</p>
-              </div>
-              <div class="p-5 rounded-2xl bg-brand-card border border-sky-500/30 flex flex-col justify-center">
-                <div class="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-2xl mb-3">🧼</div>
-                <h3 class="font-display text-xl sm:text-2xl font-bold uppercase text-white">Hygienic Stainless Processing</h3>
-                <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">Sanitized food-grade stainless steel counters, clean water wash, and clean handling standards.</p>
-              </div>
-              <div class="p-5 rounded-2xl bg-brand-card border border-brand-crimson/40 flex flex-col justify-center">
-                <div class="w-12 h-12 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-2xl mb-3">⚖️</div>
-                <h3 class="font-display text-xl sm:text-2xl font-bold uppercase text-white">Accurate Digital Weighing</h3>
-                <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">100% transparent calibrated digital scales so you get exact net weight on every order.</p>
-              </div>
-            </div>
-          </div>
-        `;
+        return (
+          '<div class="slide-stage-animate flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch min-h-0 overflow-y-auto pr-0.5 w-full">' +
+            '<div class="lg:col-span-5 flex flex-col items-center justify-center text-center p-5 sm:p-6 rounded-3xl bg-gradient-to-b from-emerald-950/90 via-[#0F241D] to-brand-panel border-2 border-emerald-500/50 shadow-2xl">' +
+              '<div class="w-32 h-32 sm:w-40 sm:h-40 xl:w-48 xl:h-48 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-700 to-emerald-950 border-4 border-brand-gold shadow-[0_0_50px_rgba(16,185,129,0.35)] flex flex-col items-center justify-center p-3">' +
+                '<span class="text-4xl sm:text-5xl xl:text-6xl font-bold text-white leading-none" dir="rtl" lang="ar">حلال</span>' +
+                '<span class="font-display text-base sm:text-lg xl:text-xl font-bold uppercase tracking-widest text-brand-gold mt-1.5">100% HALAL</span>' +
+              '</div>' +
+              '<h2 class="ks-slide-heading font-display font-bold uppercase tracking-wider text-white mt-4">' + esc(state.store.halalBadgeText) + '</h2>' +
+              '<p class="text-sm text-emerald-300 font-semibold mt-1">' + esc(state.store.halalAuthority) + '</p>' +
+              certBlock +
+            '</div>' +
+
+            '<div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">' +
+              '<div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-emerald-500/30 flex flex-col justify-center">' +
+                '<div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl mb-2.5">🕌</div>' +
+                '<h3 class="font-display text-xl sm:text-2xl font-bold uppercase text-white">100% Halal Standards</h3>' +
+                '<p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">Strictly hand-slaughtered following authentic Halal practices with complete care and cleanliness.</p>' +
+              '</div>' +
+              '<div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-brand-gold/30 flex flex-col justify-center">' +
+                '<div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-2xl mb-2.5">🌅</div>' +
+                '<h3 class="font-display text-xl sm:text-2xl font-bold uppercase text-white">Farm-Fresh Daily Stock</h3>' +
+                '<p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">Never frozen. Fresh poultry & tender goat stock arrives every morning directly from AK Farms.</p>' +
+              '</div>' +
+              '<div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-sky-500/30 flex flex-col justify-center">' +
+                '<div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-2xl mb-2.5">🧼</div>' +
+                '<h3 class="font-display text-xl sm:text-2xl font-bold uppercase text-white">Hygienic Stainless Processing</h3>' +
+                '<p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">Sanitized food-grade stainless steel counters, clean water wash, and strict hygiene standards.</p>' +
+              '</div>' +
+              '<div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-brand-crimson/40 flex flex-col justify-center">' +
+                '<div class="w-11 h-11 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-2xl mb-2.5">⚖️</div>' +
+                '<h3 class="font-display text-xl sm:text-2xl font-bold uppercase text-white">Accurate Digital Weighing</h3>' +
+                '<p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">100% transparent calibrated digital scales so you get exact net weight on every order.</p>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
       }
 
       function renderAboutSlide() {
-        return `
-          <div class="slide-stage-animate flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center min-h-0 overflow-y-auto pr-1">
-            <div class="lg:col-span-6 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-brand-crimson/20 via-brand-card to-brand-panel border border-white/10 shadow-2xl flex flex-col justify-center h-full">
-              <div class="flex items-center gap-5 mb-5">
-                <div id="aboutSlideLogo" class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 ks-logo-3d"></div>
-                <div>
-                  <span class="px-3 py-1 rounded-full bg-brand-crimson/30 border border-brand-crimson/50 text-xs font-bold uppercase tracking-widest text-red-200">About Us</span>
-                  <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wider text-white mt-2 leading-none">${esc(state.store.name)}</h2>
-                  <p class="text-sm text-brand-gold font-semibold mt-1">${esc(state.store.tagline)}</p>
-                </div>
-              </div>
-              <p class="text-base sm:text-lg text-slate-200 leading-relaxed">${esc(state.store.aboutUs)}</p>
-            </div>
+        return (
+          '<div class="slide-stage-animate flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch min-h-0 overflow-y-auto pr-0.5 w-full">' +
+            '<div class="lg:col-span-6 p-5 sm:p-7 rounded-3xl bg-gradient-to-br from-brand-crimson/20 via-brand-card to-brand-panel border border-white/10 shadow-2xl flex flex-col justify-center">' +
+              '<div class="flex flex-wrap sm:flex-nowrap items-center gap-4 mb-4">' +
+                '<div id="aboutSlideLogo" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 ks-logo-3d"></div>' +
+                '<div class="min-w-0">' +
+                  '<span class="px-3 py-1 rounded-full bg-brand-crimson/30 border border-brand-crimson/50 text-xs font-bold uppercase tracking-widest text-red-200">About Us</span>' +
+                  '<h2 class="ks-slide-heading font-display font-bold uppercase tracking-wider text-white mt-2">' + esc(state.store.name) + '</h2>' +
+                  '<p class="text-xs sm:text-sm text-brand-gold font-semibold mt-1">' + esc(state.store.tagline) + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<p class="text-sm sm:text-base xl:text-lg text-slate-200 leading-relaxed">' + esc(state.store.aboutUs) + '</p>' +
+            '</div>' +
 
-            <div class="lg:col-span-6 flex flex-col gap-4 h-full justify-center">
-              <div class="p-5 rounded-2xl bg-brand-card border border-white/10 flex items-center gap-4">
-                <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-3xl shrink-0">🕒</div>
-                <div>
-                  <div class="text-xs font-bold uppercase tracking-widest text-slate-400">Opening Hours</div>
-                  <div class="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">${esc(state.store.hours)}</div>
-                </div>
-              </div>
+            '<div class="lg:col-span-6 flex flex-col gap-3 justify-between">' +
+              '<div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-white/10 flex items-center gap-4 flex-1">' +
+                '<div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-2xl sm:text-3xl shrink-0">🕒</div>' +
+                '<div class="min-w-0">' +
+                  '<div class="text-xs font-bold uppercase tracking-widest text-slate-400">Opening Hours</div>' +
+                  '<div class="font-display text-xl sm:text-2xl xl:text-3xl font-bold text-white mt-0.5">' + esc(state.store.hours) + '</div>' +
+                '</div>' +
+              '</div>' +
 
-              <div class="p-5 rounded-2xl bg-brand-card border border-emerald-500/30 flex items-center gap-4">
-                <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-3xl shrink-0">📞</div>
-                <div>
-                  <div class="text-xs font-bold uppercase tracking-widest text-emerald-400">Call / WhatsApp Orders</div>
-                  <div class="font-display text-3xl sm:text-4xl font-bold text-brand-gold tracking-wide mt-0.5">${esc(state.store.phone)}</div>
-                </div>
-              </div>
+              '<div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-emerald-500/30 flex items-center gap-4 flex-1">' +
+                '<div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl sm:text-3xl shrink-0">📞</div>' +
+                '<div class="min-w-0">' +
+                  '<div class="text-xs font-bold uppercase tracking-widest text-emerald-400">Call / WhatsApp Orders</div>' +
+                  '<div class="font-display text-2xl sm:text-3xl xl:text-4xl font-bold text-brand-gold tracking-wide mt-0.5 break-all">' + esc(state.store.phone) + '</div>' +
+                '</div>' +
+              '</div>' +
 
-              <div class="p-5 rounded-2xl bg-brand-card border border-white/10 flex items-center gap-4">
-                <div class="w-14 h-14 rounded-2xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-3xl shrink-0">📍</div>
-                <div>
-                  <div class="text-xs font-bold uppercase tracking-widest text-slate-400">Visit Our Store</div>
-                  <div class="text-base sm:text-lg font-bold text-slate-100 mt-0.5">${esc(state.store.address)}</div>
-                </div>
-              </div>
+              '<div class="p-4 sm:p-5 rounded-2xl bg-brand-card border border-white/10 flex items-center gap-4 flex-1">' +
+                '<div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-2xl sm:text-3xl shrink-0">📍</div>' +
+                '<div class="min-w-0">' +
+                  '<div class="text-xs font-bold uppercase tracking-widest text-slate-400">Visit Our Store</div>' +
+                  '<div class="text-sm sm:text-base xl:text-lg font-bold text-slate-100 mt-0.5">' + esc(state.store.address) + '</div>' +
+                '</div>' +
+              '</div>' +
 
-              <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-600/25 via-emerald-900/40 to-brand-crimson/25 border border-emerald-400/40 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                  <span class="text-2xl">🎉</span>
-                  <div>
-                    <div class="text-sm sm:text-base font-extrabold text-white">Wholesale, Bulk &amp; Party Orders</div>
-                    <div class="text-xs text-emerald-200">Special rates for weddings, functions, hotels &amp; catering</div>
-                  </div>
-                </div>
-                <span class="px-3 py-1 rounded-full bg-brand-gold text-black text-xs font-black uppercase">Call Now</span>
-              </div>
-            </div>
-          </div>
-        `;
+              '<div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-emerald-600/25 via-emerald-900/40 to-brand-crimson/25 border border-emerald-400/40 flex flex-wrap items-center justify-between gap-2.5">' +
+                '<div class="flex items-center gap-3 min-w-0">' +
+                  '<span class="text-2xl shrink-0">🎉</span>' +
+                  '<div class="min-w-0">' +
+                    '<div class="text-sm sm:text-base font-extrabold text-white">Wholesale, Bulk & Party Orders</div>' +
+                    '<div class="text-xs text-emerald-200">Special rates for weddings, functions, hotels & catering</div>' +
+                  '</div>' +
+                '</div>' +
+                '<span class="px-3 py-1 rounded-full bg-brand-gold text-black text-xs font-black uppercase shrink-0">Call Now</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
       }
 
       // ===================================================================
       // 8. SLIDESHOW ENGINE
       // ===================================================================
-      let currentSlidePos = 0;
-      let slideElapsedMs = 0;
-      let slideTickTimer = null;
+      var currentSlidePos = 0;
+      var slideElapsedMs = 0;
+      var slideTickTimer = null;
 
       function getActiveSlideList() {
-        const list = SLIDE_META.filter(function (s) { return state.enabledSlides[s.id]; });
+        var list = SLIDE_META.filter(function (s) { return state.enabledSlides[s.id]; });
         return list.length ? list : [SLIDE_META[0]];
       }
 
       function renderActiveSlide() {
-        const activeSlides = getActiveSlideList();
+        var activeSlides = getActiveSlideList();
         currentSlidePos = ((currentSlidePos % activeSlides.length) + activeSlides.length) % activeSlides.length;
-        const slideObj = activeSlides[currentSlidePos];
-        const stage = document.getElementById('slideStage');
+        var slideObj = activeSlides[currentSlidePos];
+        var stage = document.getElementById('slideStage');
 
         if (slideObj.id === 'chicken') {
-          stage.innerHTML = renderPriceGridSlide('chicken', 'Fresh Chicken & Poultry', ' • Farm-Fresh Daily Stock', '🍗', 'from-brand-crimson via-red-800 to-[#380A14]');
+          stage.innerHTML = renderPriceGridSlide('chicken', 'Fresh Chicken & Poultry', 'Farm-Fresh Daily Stock • Cut to Order', '🍗', 'from-brand-crimson via-red-800 to-[#380A14]');
         } else if (slideObj.id === 'mutton') {
           stage.innerHTML = renderPriceGridSlide('mutton', 'Fresh Mutton & Goat', 'Tender Daily-Fresh Goat Cuts • Cut to Order', '🥩', 'from-amber-700 via-red-900 to-[#2E0E0A]');
         } else if (slideObj.id === 'specials') {
@@ -1695,16 +1966,16 @@ service cloud.firestore {
           renderLogoInto(document.getElementById('aboutSlideLogo'), 'about');
         }
 
-        const pillsEl = document.getElementById('slideNavPills');
+        var pillsEl = document.getElementById('slideNavPills');
         pillsEl.innerHTML = activeSlides.map(function (s, idx) {
-          const isActive = idx === currentSlidePos;
-          return `
-            <button type="button" data-slide-pos="${idx}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-              isActive
+          var isActive = idx === currentSlidePos;
+          return (
+            '<button type="button" data-slide-pos="' + idx + '" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all ' +
+              (isActive
                 ? 'bg-brand-crimson text-white shadow-md shadow-red-900/40 border border-red-400/40'
-                : 'bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white border border-white/10'
-            }">${esc(s.label)}</button>
-          `;
+                : 'bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white border border-white/10') +
+            '">' + esc(s.label) + '</button>'
+          );
         }).join('');
 
         pillsEl.querySelectorAll('button').forEach(function (btn) {
@@ -1719,7 +1990,7 @@ service cloud.firestore {
       }
 
       function updatePlayPauseUI() {
-        const icon = state.autoPlay ? '⏸' : '▶';
+        var icon = state.autoPlay ? '⏸' : '▶';
         document.getElementById('playPauseIcon').textContent = icon;
         document.getElementById('headerPlayPauseIcon').textContent = icon;
         document.getElementById('playPauseText').textContent = state.autoPlay ? 'Pause' : 'Play';
@@ -1733,7 +2004,7 @@ service cloud.firestore {
       }
 
       function prevSlide() {
-        const len = getActiveSlideList().length;
+        var len = getActiveSlideList().length;
         currentSlidePos = (currentSlidePos - 1 + len) % len;
         slideElapsedMs = 0;
         renderActiveSlide();
@@ -1747,12 +2018,12 @@ service cloud.firestore {
 
       function startSlideshowLoop() {
         clearInterval(slideTickTimer);
-        const tickMs = 100;
+        var tickMs = 100;
         slideTickTimer = setInterval(function () {
-          const modalOpen = !pinModal.classList.contains('hidden') || !adminModal.classList.contains('hidden') || !syncDiagModal.classList.contains('hidden');
+          var modalOpen = !pinModal.classList.contains('hidden') || !adminModal.classList.contains('hidden') || !syncDiagModal.classList.contains('hidden');
           if (!state.autoPlay || modalOpen) return;
 
-          const totalMs = Math.max(4, Math.min(30, Number(state.slideIntervalSec) || 8)) * 1000;
+          var totalMs = Math.max(4, Math.min(30, Number(state.slideIntervalSec) || 8)) * 1000;
           slideElapsedMs += tickMs;
           document.getElementById('slideProgressBar').style.width = Math.min(100, (slideElapsedMs / totalMs) * 100) + '%';
 
@@ -1778,9 +2049,9 @@ service cloud.firestore {
         document.getElementById('headerHalalBadge').textContent = state.store.halalBadgeText;
         document.title = state.store.name + ' — Live Digital Display Monitor';
 
-        const tickerTrack = document.getElementById('tickerTrack');
-        const txt = esc(state.ticker || 'Welcome to KS MEATS — 100% Halal !');
-        tickerTrack.innerHTML = `<span class="pr-16">${txt}</span><span class="pr-16">${txt}</span>`;
+        var tickerTrack = document.getElementById('tickerTrack');
+        var txt = esc(state.ticker || 'Welcome to KS MEATS — 100% Halal!');
+        tickerTrack.innerHTML = '<span class="pr-16">' + txt + '</span><span class="pr-16">' + txt + '</span>';
       }
 
       function renderAll() {
@@ -1789,29 +2060,71 @@ service cloud.firestore {
       }
 
       // ===================================================================
-      // 10. FULLSCREEN, SYNC DIAGNOSTICS POPUP & PIN MODAL
+      // 10. CROSS-BROWSER FULLSCREEN (JIOSPHERE COMPATIBLE), DIAGNOSTICS & PIN
       // ===================================================================
-      const syncDiagModal = document.getElementById('syncDiagModal');
-      const pinModal = document.getElementById('pinModal');
-      const adminModal = document.getElementById('adminModal');
-      const pinErrorMsg = document.getElementById('pinErrorMsg');
-      let enteredPin = '';
-      let pendingAdminTab = 'prices';
+      var syncDiagModal = document.getElementById('syncDiagModal');
+      var pinModal = document.getElementById('pinModal');
+      var adminModal = document.getElementById('adminModal');
+      var pinErrorMsg = document.getElementById('pinErrorMsg');
+      var enteredPin = '';
+      var pendingAdminTab = 'prices';
 
-      function toggleFullscreen() {
-        if (!document.fullscreenElement) {
-          if (document.documentElement.requestFullscreen) {
-            document.documentElement.requestFullscreen().catch(function () {});
-          }
-        } else if (document.exitFullscreen) {
-          document.exitFullscreen().catch(function () {});
-        }
+      function getFullscreenElement() {
+        return document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement ||
+          null;
       }
-      document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
-      document.addEventListener('fullscreenchange', function () {
-        const isFs = Boolean(document.fullscreenElement);
+
+      function syncFullscreenUI() {
+        var isFs = Boolean(getFullscreenElement());
         document.getElementById('iconFsEnter').classList.toggle('hidden', isFs);
         document.getElementById('iconFsExit').classList.toggle('hidden', !isFs);
+        setTimeout(updateViewportHeight, 100);
+        setTimeout(updateViewportHeight, 400);
+      }
+
+      function toggleFullscreen() {
+        var docEl = document.documentElement;
+        if (!getFullscreenElement()) {
+          var req = docEl.requestFullscreen ||
+            docEl.webkitRequestFullscreen ||
+            docEl.mozRequestFullScreen ||
+            docEl.msRequestFullscreen;
+          if (req) {
+            try {
+              var promise = req.call(docEl);
+              if (promise && typeof promise.catch === 'function') {
+                promise.catch(function () {
+                  showToast('Press F11 or use JioSphere Fullscreen option.', true);
+                });
+              }
+            } catch (err) {
+              showToast('Press F11 or use JioSphere Fullscreen option.', true);
+            }
+          } else {
+            showToast('Use your browser menu or F11 for Fullscreen.', true);
+          }
+        } else {
+          var exit = document.exitFullscreen ||
+            document.webkitExitFullscreen ||
+            document.mozCancelFullScreen ||
+            document.msExitFullscreen;
+          if (exit) {
+            try {
+              var exitPromise = exit.call(document);
+              if (exitPromise && typeof exitPromise.catch === 'function') {
+                exitPromise.catch(function () {});
+              }
+            } catch (err) {}
+          }
+        }
+      }
+
+      document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
+      ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(function (evt) {
+        document.addEventListener(evt, syncFullscreenUI, false);
       });
 
       // Sync Diagnostics Modal
@@ -1889,7 +2202,7 @@ service cloud.firestore {
 
       // Global Keyboard Shortcuts
       document.addEventListener('keydown', function (e) {
-        if (e.altKey && e.key.toLowerCase() === 'a') {
+        if (e.altKey && e.key && e.key.toLowerCase() === 'a') {
           e.preventDefault();
           if (adminModal.classList.contains('hidden')) {
             pendingAdminTab = 'prices';
@@ -1908,11 +2221,12 @@ service cloud.firestore {
           return;
         }
         if (!adminModal.classList.contains('hidden')) return;
+        if (!document.getElementById('storeAuthModal').classList.contains('hidden')) return;
 
         if (e.key === 'ArrowRight') nextSlide();
         else if (e.key === 'ArrowLeft') prevSlide();
-        else if (e.code === 'Space') { e.preventDefault(); toggleAutoPlay(); }
-        else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+        else if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); toggleAutoPlay(); }
+        else if (e.key && e.key.toLowerCase() === 'f') toggleFullscreen();
       });
 
       // ===================================================================
@@ -1935,8 +2249,8 @@ service cloud.firestore {
           p.classList.toggle('hidden', p.id !== 'tab-' + tabName);
         });
         document.querySelectorAll('.admin-tab-btn').forEach(function (b) {
-          const active = b.dataset.adminTab === tabName;
-          b.className = 'admin-tab-btn px-4 py-2.5 rounded-t-xl text-sm font-bold border-b-2 transition whitespace-nowrap ' +
+          var active = b.dataset.adminTab === tabName;
+          b.className = 'admin-tab-btn px-3 sm:px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap ' +
             (active ? 'border-brand-gold text-brand-gold bg-white/5' : 'border-transparent text-slate-400 hover:text-white');
         });
       }
@@ -1946,21 +2260,21 @@ service cloud.firestore {
       });
 
       function renderSlideToggles() {
-        const list = document.getElementById('slideToggleList');
+        var list = document.getElementById('slideToggleList');
         list.innerHTML = SLIDE_META.map(function (s) {
-          return `
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-black/30 border border-white/10 cursor-pointer">
-              <span class="text-xs font-bold text-slate-200">${esc(s.label)}</span>
-              <input type="checkbox" data-slide-toggle="${esc(s.id)}" ${state.enabledSlides[s.id] ? 'checked' : ''} class="w-4 h-4 accent-emerald-500 rounded" />
-            </label>
-          `;
+          return (
+            '<label class="flex items-center justify-between p-2.5 rounded-xl bg-black/30 border border-white/10 cursor-pointer">' +
+              '<span class="text-xs font-bold text-slate-200">' + esc(s.label) + '</span>' +
+              '<input type="checkbox" data-slide-toggle="' + esc(s.id) + '" ' + (state.enabledSlides[s.id] ? 'checked' : '') + ' class="w-4 h-4 accent-emerald-500 rounded" />' +
+            '</label>'
+          );
         }).join('');
 
         list.querySelectorAll('[data-slide-toggle]').forEach(function (cb) {
           cb.addEventListener('change', function () {
-            const id = cb.dataset.slideToggle;
+            var id = cb.dataset.slideToggle;
             state.enabledSlides[id] = cb.checked;
-            const anyOn = SLIDE_META.some(function (s) { return state.enabledSlides[s.id]; });
+            var anyOn = SLIDE_META.some(function (s) { return state.enabledSlides[s.id]; });
             if (!anyOn) {
               state.enabledSlides[id] = true;
               cb.checked = true;
@@ -2003,54 +2317,54 @@ service cloud.firestore {
 
       // ---- TAB 1: PRODUCTS ----
       function renderAdminProducts() {
-        const container = document.getElementById('adminProductList');
-        const list = activeCategoryFilter === 'all'
+        var container = document.getElementById('adminProductList');
+        var list = activeCategoryFilter === 'all'
           ? state.products
           : state.products.filter(function (p) { return p.category === activeCategoryFilter; });
 
         container.innerHTML = list.map(function (item) {
-          return `
-            <div class="p-3 rounded-2xl bg-brand-card border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center" data-prod-id="${esc(item.id)}">
-              <div class="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input type="text" data-field="name" value="${esc(item.name)}" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-sm font-semibold text-white" />
-                <input type="text" data-field="cut" value="${esc(item.cut)}" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-slate-300" />
-              </div>
-              <div class="lg:col-span-2">
-                <select data-field="category" class="w-full px-2.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs font-semibold text-white">
-                  <option value="chicken" ${item.category === 'chicken' ? 'selected' : ''}>Chicken &amp; Poultry</option>
-                  <option value="mutton" ${item.category === 'mutton' ? 'selected' : ''}>Mutton &amp; Goat</option>
-                </select>
-              </div>
-              <div class="lg:col-span-4 flex items-center gap-1.5">
-                <button type="button" data-adjust="-10" class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-xs font-bold text-slate-300">-10</button>
-                <input type="number" min="0" data-field="price" value="${esc(item.price)}" class="w-24 px-2 py-2 rounded-xl bg-black/40 border border-white/10 text-sm font-bold text-brand-gold text-center" />
-                <button type="button" data-adjust="10" class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-xs font-bold text-slate-300">+10</button>
-                <select data-field="unit" class="flex-1 px-2 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white">
-                  ${['/ kg', '/ 500g', '/ tray', '/ dozen', '/ pack', '/ pc'].map(function (u) {
-                    return `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`;
-                  }).join('')}
-                </select>
-              </div>
-              <div class="lg:col-span-2 flex items-center justify-end gap-2">
-                <button type="button" data-toggle-stock class="px-3 py-2 rounded-xl text-xs font-bold transition ${
-                  item.soldOut
+          var unitOptions = ['/ kg', '/ 500g', '/ tray', '/ dozen', '/ pack', '/ pc'].map(function (u) {
+            return '<option value="' + u + '" ' + (item.unit === u ? 'selected' : '') + '>' + u + '</option>';
+          }).join('');
+
+          return (
+            '<div class="p-3 rounded-2xl bg-brand-card border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center" data-prod-id="' + esc(item.id) + '">' +
+              '<div class="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+                '<input type="text" data-field="name" value="' + esc(item.name) + '" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-sm font-semibold text-white min-w-0" />' +
+                '<input type="text" data-field="cut" value="' + esc(item.cut) + '" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-slate-300 min-w-0" />' +
+              '</div>' +
+              '<div class="lg:col-span-2">' +
+                '<select data-field="category" class="w-full px-2.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs font-semibold text-white">' +
+                  '<option value="chicken" ' + (item.category === 'chicken' ? 'selected' : '') + '>Chicken & Poultry</option>' +
+                  '<option value="mutton" ' + (item.category === 'mutton' ? 'selected' : '') + '>Mutton & Goat</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="lg:col-span-4 flex flex-wrap sm:flex-nowrap items-center gap-1.5">' +
+                '<button type="button" data-adjust="-10" class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-xs font-bold text-slate-300">-10</button>' +
+                '<input type="number" min="0" data-field="price" value="' + esc(item.price) + '" class="w-20 sm:w-24 px-2 py-2 rounded-xl bg-black/40 border border-white/10 text-sm font-bold text-brand-gold text-center" />' +
+                '<button type="button" data-adjust="10" class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-xs font-bold text-slate-300">+10</button>' +
+                '<select data-field="unit" class="flex-1 min-w-[78px] px-2 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white">' + unitOptions + '</select>' +
+              '</div>' +
+              '<div class="lg:col-span-2 flex items-center justify-end gap-2">' +
+                '<button type="button" data-toggle-stock class="px-3 py-2 rounded-xl text-xs font-bold transition ' +
+                  (item.soldOut
                     ? 'bg-red-600/30 border border-red-500/40 text-red-300'
-                    : 'bg-emerald-600/25 border border-emerald-500/40 text-emerald-300'
-                }">${item.soldOut ? 'Sold Out' : 'In Stock'}</button>
-                <button type="button" data-delete-prod title="Delete" class="p-2 rounded-xl bg-red-500/15 hover:bg-red-600 text-red-300 hover:text-white transition">✕</button>
-              </div>
-            </div>
-          `;
+                    : 'bg-emerald-600/25 border border-emerald-500/40 text-emerald-300') +
+                '">' + (item.soldOut ? 'Sold Out' : 'In Stock') + '</button>' +
+                '<button type="button" data-delete-prod title="Delete" class="p-2 rounded-xl bg-red-500/15 hover:bg-red-600 text-red-300 hover:text-white transition">✕</button>' +
+              '</div>' +
+            '</div>'
+          );
         }).join('');
 
         container.querySelectorAll('[data-prod-id]').forEach(function (row) {
-          const id = row.dataset.prodId;
-          const prod = state.products.find(function (p) { return p.id === id; });
+          var id = row.dataset.prodId;
+          var prod = state.products.find(function (p) { return p.id === id; });
           if (!prod) return;
 
           row.querySelectorAll('[data-field]').forEach(function (inp) {
             inp.addEventListener('input', function () {
-              const f = inp.dataset.field;
+              var f = inp.dataset.field;
               prod[f] = f === 'price' ? Math.max(0, Number(inp.value) || 0) : inp.value;
             });
           });
@@ -2075,7 +2389,7 @@ service cloud.firestore {
         btn.addEventListener('click', function () {
           activeCategoryFilter = btn.dataset.catFilter;
           document.querySelectorAll('.cat-filter-btn').forEach(function (b) {
-            const active = b.dataset.catFilter === activeCategoryFilter;
+            var active = b.dataset.catFilter === activeCategoryFilter;
             b.className = 'cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold ' + (active ? 'bg-brand-crimson text-white' : 'bg-white/5 text-slate-300 hover:bg-white/10');
           });
           renderAdminProducts();
@@ -2088,7 +2402,7 @@ service cloud.firestore {
 
       document.getElementById('addItemForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        const name = document.getElementById('newItemName').value.trim();
+        var name = document.getElementById('newItemName').value.trim();
         if (!name) return;
         state.products.unshift({
           id: 'p_' + Date.now(),
@@ -2106,29 +2420,29 @@ service cloud.firestore {
 
       // ---- TAB 2: SPECIALS ----
       function renderAdminSpecials() {
-        const list = document.getElementById('adminSpecialsList');
+        var list = document.getElementById('adminSpecialsList');
         list.innerHTML = state.specials.map(function (sp) {
-          return `
-            <div class="p-3 rounded-2xl bg-brand-card border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center" data-sp-id="${esc(sp.id)}">
-              <input type="text" data-sp-f="title" value="${esc(sp.title)}" class="lg:col-span-3 px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-sm font-bold text-white" />
-              <input type="text" data-sp-f="desc" value="${esc(sp.desc)}" class="lg:col-span-4 px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-slate-300" />
-              <div class="lg:col-span-4 flex gap-2">
-                <input type="number" min="0" data-sp-f="oldPrice" value="${esc(sp.oldPrice)}" class="w-1/2 px-2.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-slate-400" />
-                <input type="number" min="0" data-sp-f="newPrice" value="${esc(sp.newPrice)}" class="w-1/2 px-2.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm font-bold text-brand-gold" />
-              </div>
-              <div class="lg:col-span-1 flex justify-end">
-                <button type="button" data-del-sp class="p-2 rounded-xl bg-red-500/15 hover:bg-red-600 text-red-300 hover:text-white transition">✕</button>
-              </div>
-            </div>
-          `;
+          return (
+            '<div class="p-3 rounded-2xl bg-brand-card border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center" data-sp-id="' + esc(sp.id) + '">' +
+              '<input type="text" data-sp-f="title" value="' + esc(sp.title) + '" class="lg:col-span-3 px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-sm font-bold text-white" />' +
+              '<input type="text" data-sp-f="desc" value="' + esc(sp.desc) + '" class="lg:col-span-4 px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-slate-300" />' +
+              '<div class="lg:col-span-4 flex gap-2">' +
+                '<input type="number" min="0" data-sp-f="oldPrice" value="' + esc(sp.oldPrice) + '" class="w-1/2 px-2.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-slate-400" />' +
+                '<input type="number" min="0" data-sp-f="newPrice" value="' + esc(sp.newPrice) + '" class="w-1/2 px-2.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm font-bold text-brand-gold" />' +
+              '</div>' +
+              '<div class="lg:col-span-1 flex justify-end">' +
+                '<button type="button" data-del-sp class="p-2 rounded-xl bg-red-500/15 hover:bg-red-600 text-red-300 hover:text-white transition">✕</button>' +
+              '</div>' +
+            '</div>'
+          );
         }).join('');
 
         list.querySelectorAll('[data-sp-id]').forEach(function (row) {
-          const sp = state.specials.find(function (s) { return s.id === row.dataset.spId; });
+          var sp = state.specials.find(function (s) { return s.id === row.dataset.spId; });
           if (!sp) return;
           row.querySelectorAll('[data-sp-f]').forEach(function (inp) {
             inp.addEventListener('input', function () {
-              const f = inp.dataset.spF;
+              var f = inp.dataset.spF;
               sp[f] = (f === 'oldPrice' || f === 'newPrice') ? Math.max(0, Number(inp.value) || 0) : inp.value;
             });
           });
@@ -2141,7 +2455,7 @@ service cloud.firestore {
 
       document.getElementById('addSpecialForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        const title = document.getElementById('newSpecialTitle').value.trim();
+        var title = document.getElementById('newSpecialTitle').value.trim();
         if (!title) return;
         state.specials.unshift({
           id: 'sp_' + Date.now(),
@@ -2158,23 +2472,23 @@ service cloud.firestore {
       // ---- TAB 4: LOGO COMPRESSION, PIN, SYNC, RULES COPY, BACKUP ----
       function compressLogoFile(file) {
         return new Promise(function (resolve, reject) {
-          const reader = new FileReader();
+          var reader = new FileReader();
           reader.onerror = function () { reject(new Error('Failed to read file')); };
           reader.onload = function () {
-            const img = new Image();
+            var img = new Image();
             img.onerror = function () { reject(new Error('Invalid image')); };
             img.onload = function () {
-              const maxDim = 256;
-              let w = img.width;
-              let h = img.height;
+              var maxDim = 256;
+              var w = img.width;
+              var h = img.height;
               if (w > maxDim || h > maxDim) {
                 if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
                 else { w = Math.round((w * maxDim) / h); h = maxDim; }
               }
-              const canvas = document.createElement('canvas');
+              var canvas = document.createElement('canvas');
               canvas.width = w;
               canvas.height = h;
-              const ctx = canvas.getContext('2d');
+              var ctx = canvas.getContext('2d');
               ctx.clearRect(0, 0, w, h);
               ctx.drawImage(img, 0, 0, w, h);
               resolve(canvas.toDataURL('image/jpeg', 0.82));
@@ -2186,7 +2500,7 @@ service cloud.firestore {
       }
 
       document.getElementById('inputLogoUpload').addEventListener('change', async function (e) {
-        const file = e.target.files && e.target.files[0];
+        var file = e.target.files && e.target.files[0];
         if (!file) return;
         try {
           state.customLogoDataUrl = await compressLogoFile(file);
@@ -2207,9 +2521,9 @@ service cloud.firestore {
       });
 
       document.getElementById('btnUpdatePin').addEventListener('click', function () {
-        const p1 = document.getElementById('inputNewPin').value.trim();
-        const p2 = document.getElementById('inputConfirmPin').value.trim();
-        const st = document.getElementById('pinUpdateStatus');
+        var p1 = document.getElementById('inputNewPin').value.trim();
+        var p2 = document.getElementById('inputConfirmPin').value.trim();
+        var st = document.getElementById('pinUpdateStatus');
         if (!/^\d{4}$/.test(p1)) { st.className = 'text-xs font-semibold text-red-400'; st.textContent = 'Must be 4 digits.'; return; }
         if (p1 !== p2) { st.className = 'text-xs font-semibold text-red-400'; st.textContent = 'PINs do not match.'; return; }
         state.pin = p1;
@@ -2235,9 +2549,9 @@ service cloud.firestore {
       });
 
       document.getElementById('btnExportJson').addEventListener('click', function () {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
         a.href = url;
         a.download = 'ks-meats-backup-' + new Date().toISOString().slice(0, 10) + '.json';
         a.click();
@@ -2246,12 +2560,12 @@ service cloud.firestore {
       });
 
       document.getElementById('inputImportJson').addEventListener('change', function (e) {
-        const file = e.target.files && e.target.files[0];
+        var file = e.target.files && e.target.files[0];
         if (!file) return;
-        const reader = new FileReader();
+        var reader = new FileReader();
         reader.onload = function () {
           try {
-            const imp = JSON.parse(reader.result);
+            var imp = JSON.parse(reader.result);
             if (!imp.products || !imp.store) throw new Error('Invalid');
             state = mergeWithDefaults(imp);
             saveState(true);
@@ -2289,7 +2603,7 @@ service cloud.firestore {
 
         state.store.name = document.getElementById('inputStoreName').value.trim() || 'KS MEATS';
         state.store.tagline = document.getElementById('inputTagline').value.trim();
-        state.store.halalBadgeText = document.getElementById('inputHalalBadge').value.trim() || '100% HALAL ';
+        state.store.halalBadgeText = document.getElementById('inputHalalBadge').value.trim() || '100% HALAL';
         state.store.halalCertNo = document.getElementById('inputHalalCertNo').value.trim();
         state.store.halalAuthority = document.getElementById('inputHalalAuthority').value.trim();
         state.store.hours = document.getElementById('inputHours').value.trim();
@@ -2302,7 +2616,7 @@ service cloud.firestore {
         renderAll();
         closeAdminModal();
 
-        const synced = await pushStateToCloud(false);
+        var synced = await pushStateToCloud(false);
         if (synced) {
           showToast('Saved & synced live to Cloud!');
         } else {
