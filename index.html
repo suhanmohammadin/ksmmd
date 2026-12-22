@@ -91,6 +91,192 @@
     .ks-logo-3d {
       filter: drop-shadow(0 8px 16px rgba(214, 31, 60, 0.42));
     }
+
+    /* ================================================================
+       RESPONSIVE DISPLAY PATCH — desktop, Smart TV, JioSphere, mobile
+       Keep the original design and application logic; avoid viewport
+       clipping in browsers with incomplete 100vh / flex implementations.
+       ================================================================ */
+    html {
+      width: 100%;
+      min-height: 100%;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    body {
+      width: 100%;
+      min-width: 0;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    #displayApp {
+      width: 100%;
+      min-width: 0;
+      min-height: var(--ks-viewport-height, 100vh);
+      height: auto !important;
+      box-sizing: border-box;
+    }
+    #displayApp > header,
+    #displayApp > footer,
+    #displayApp > main {
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    #displayApp > header {
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      row-gap: 10px;
+    }
+    #displayApp > header > div:last-child {
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    #displayApp > main {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: visible;
+    }
+    #slideStage {
+      min-width: 0;
+      min-height: 0;
+      height: auto;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    #slideStage > * {
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    #slideStage .grid,
+    #slideStage [class*="grid-cols"] {
+      min-width: 0;
+    }
+    #slideStage img,
+    #slideStage svg {
+      max-width: 100%;
+    }
+    #slideNavPills {
+      min-width: 0;
+      max-width: 100%;
+    }
+    #slideNavPills button {
+      white-space: normal;
+    }
+    .marquee-container {
+      min-width: 0;
+    }
+    .marquee-track {
+      -webkit-animation: marqueeScroll 36s linear infinite;
+      animation: marqueeScroll 36s linear infinite;
+    }
+
+    /* Keep admin dialogs usable when the screen is short or narrow. */
+    #syncDiagModal,
+    #pinModal,
+    #adminModal,
+    #storeAuthModal {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    #adminModal > div {
+      max-height: calc(var(--ks-viewport-height, 100vh) - 16px);
+      min-height: 0;
+    }
+    #adminModal .flex-1.overflow-y-auto {
+      min-height: 0;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Small screens and portrait displays: natural page height, no clipping. */
+    @media (max-width: 767px) {
+      #displayApp {
+        height: auto !important;
+        min-height: var(--ks-viewport-height, 100vh);
+      }
+      #displayApp > main {
+        overflow: visible;
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      #slideStage {
+        overflow: visible !important;
+      }
+      #slideStage > * {
+        flex: 0 0 auto;
+      }
+      #displayApp > header {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      #displayApp > footer {
+        min-height: 42px;
+      }
+    }
+
+    /* Wide TV / landscape: use available screen height but let the slide
+       region scroll if a browser reports a smaller usable viewport. */
+    @media (min-width: 768px) {
+      #displayApp {
+        height: var(--ks-viewport-height, 100vh) !important;
+        min-height: var(--ks-viewport-height, 100vh);
+      }
+      #displayApp > main {
+        min-height: 0;
+        overflow: hidden;
+      }
+      #slideStage {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto !important;
+      }
+    }
+
+    @media (min-width: 1600px) {
+      #displayApp > header {
+        padding-left: clamp(20px, 2vw, 48px);
+        padding-right: clamp(20px, 2vw, 48px);
+      }
+      #displayApp > main {
+        padding-left: clamp(20px, 2vw, 48px);
+        padding-right: clamp(20px, 2vw, 48px);
+      }
+      #slideStage {
+        scrollbar-width: thin;
+      }
+    }
+
+    @media (max-height: 650px) and (min-width: 768px) {
+      #displayApp > header {
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+      #displayApp > main {
+        padding-top: 8px;
+        padding-bottom: 6px;
+      }
+      #displayApp > footer {
+        padding-top: 5px;
+        padding-bottom: 5px;
+      }
+      #slideStage {
+        overflow-y: auto !important;
+      }
+    }
+
+    /* Legacy browser fallbacks for older embedded Android browsers. */
+    @supports not (height: 100dvh) {
+      #displayApp {
+        min-height: var(--ks-viewport-height, 100vh);
+      }
+    }
+
   </style>
 </head>
 
@@ -711,6 +897,32 @@ service cloud.firestore {
   <script>
     (function () {
       'use strict';
+
+      // Accurate visible viewport sizing for Smart TVs and embedded browsers.
+      (function setKSViewportHeight() {
+        var lastHeight = 0;
+        function updateKSViewportHeight() {
+          var height = 0;
+          if (window.visualViewport && window.visualViewport.height) {
+            height = Math.round(window.visualViewport.height);
+          }
+          if (!height) height = Math.round(window.innerHeight || document.documentElement.clientHeight || 0);
+          if (height > 0 && Math.abs(height - lastHeight) > 1) {
+            lastHeight = height;
+            document.documentElement.style.setProperty('--ks-viewport-height', height + 'px');
+          }
+        }
+        updateKSViewportHeight();
+        window.addEventListener('resize', updateKSViewportHeight, false);
+        window.addEventListener('orientationchange', function () {
+          window.setTimeout(updateKSViewportHeight, 250);
+          window.setTimeout(updateKSViewportHeight, 800);
+        }, false);
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', updateKSViewportHeight, false);
+        }
+        window.setTimeout(updateKSViewportHeight, 500);
+      })();
 
       // ===================================================================
       // 1. EXACT FIREBASE CONFIG & CONSTANTS
