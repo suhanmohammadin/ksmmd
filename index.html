@@ -238,6 +238,16 @@
       }
     }
 
+    /* Smart-TV fit: compact the active slide slightly so card bottoms do not
+       sit underneath the fixed navigation/footer on browsers with a reduced
+       usable viewport (common on Android TV / JioSphere). */
+    @media (min-width: 768px) and (max-height: 1000px) {
+      #slideStage {
+        zoom: 0.88;
+        overflow-y: auto !important;
+      }
+    }
+
     @media (min-width: 1600px) {
       #displayApp > header {
         padding-left: clamp(20px, 2vw, 48px);
